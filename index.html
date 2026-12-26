@@ -107,6 +107,14 @@
       border: none; background: #fff; color: #0f172a;
       border-radius: 999px; padding: 0 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
     }
+    .translator-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; display: grid; gap: 10px; margin-top: 12px;
+    }
+    .translator-out {
+      min-height: 76px; padding: 12px; border-radius: 12px;
+      background: #fff; border: 1px solid var(--border); font-size: 1.08rem;
+    }
     .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
     .book-item {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 16px;
@@ -192,18 +200,27 @@
 
     <section class="card tab-panel hidden" id="tab-reader">
       <div class="row" style="justify-content:space-between;">
-        <h2 style="margin:0;">3. ტექსტი — ავტომატური თარგმანი ადგილზევე</h2>
+        <h2 style="margin:0;">3. ტექსტი & ორმხრივი მთარგმნელი</h2>
         <span class="pill" id="dict-count-pill">ლექსიკონი: 0</span>
       </div>
-      <p class="muted">დააჭირე ნებისმიერ სიტყვას: ინგლისურს ქართულად თარგმნის, ქართულს — ინგლისურად.</p>
+      <p class="muted">ზედა ტექსტში დააჭირე ნებისმიერ სიტყვას თარგმანისთვის; ქვედა ველში კი ჩაწერე EN ან KA ტექსტი.</p>
       <div id="a1-reader" style="font-size:1.15rem; padding:12px; background:var(--card-2); border-radius:12px;"></div>
-      <h3 style="margin-top:18px;">შენი ტექსტის ჩასმა (EN ან KA)</h3>
-      <textarea id="custom-text-input" rows="3" placeholder="ჩაწერე ან ჩასვი ინგლისური ან ქართული ტექსტი..."></textarea>
-      <div class="row" style="margin-top:8px;">
-        <button class="btn" id="apply-custom-text">ტექსტის გააქტიურება</button>
-        <button class="btn secondary" id="clear-glosses">თარგმანების დამალვა</button>
+
+      <div class="translator-box">
+        <div class="row" style="justify-content:space-between;">
+          <strong>ორმხრივი თარგმანი (EN ↔ KA)</strong>
+          <span class="pill" id="translator-dir-pill">ავტო: EN ↔ KA</span>
+        </div>
+        <textarea id="translator-input" rows="3" placeholder="ჩაწერე ინგლისურად (ქართულად გადაითარგმნება) ან ქართულად (ინგლისურად გადაითარგმნება)..."></textarea>
+        <div class="row">
+          <button class="btn ok" id="translator-run-btn">თარგმნა</button>
+          <button class="btn secondary" id="translator-swap-btn">შებრუნება (თარგმანის ჩასმა)</button>
+          <button class="btn violet" id="translator-save-btn">+ ბარათში</button>
+          <button class="btn secondary" id="translator-clear-btn">გასუფთავება</button>
+        </div>
+        <div class="translator-out" id="translator-output">თარგმანი აქ გამოჩნდება...</div>
+        <div class="muted" id="translator-status"></div>
       </div>
-      <div id="custom-reader" style="margin-top:10px; font-size:1.1rem; padding:12px; background:var(--card-2); border-radius:12px;"></div>
     </section>
 
     <section class="card tab-panel hidden" id="tab-library">
@@ -361,7 +378,6 @@
         catch (_) { return fallback; }
       };
 
-      // Expanded offline A1 + story dictionary (EN -> KA)
       const DICT_EN_KA = {
         i: "მე", me: "მე", my: "ჩემი", mine: "ჩემი", you: "შენ / თქვენ", your: "შენი",
         he: "ის (მ)", his: "მისი", she: "ის (ქ)", her: "მისი", it: "ის", its: "მისი",
@@ -402,7 +418,7 @@
         cool: "გრილი", fresh: "ახალი / სუფთა", hot: "ცხელი", warm: "თბილი", clear: "სუფთა / ნათელი",
         blue: "ლურჯი", green: "მწვანე", red: "წითელი", brown: "ყავისფერი", wooden: "ხის",
         very: "ძალიან", too: "ძალიან / ასევე", again: "ისევ", together: "ერთად", quickly: "სწრაფად",
-        hello: "გამარჯობა", thank: "მადლობა", please: "გთხოვთ", sorry: "ბოდიში", yes: "დიახ", no: "არა"
+        hello: "გამარჯობა", hi: "გამარჯობა", thank: "მადლობა", please: "გთხოვთ", sorry: "ბოდიში", yes: "დიახ", no: "არა"
       };
 
       const DICT_KA_EN = Object.fromEntries(
@@ -429,50 +445,48 @@
         return /[\u10A0-\u10FF]/.test(str);
       }
 
-      async function translateAuto(rawWord) {
-        const clean = String(rawWord || "")
-          .toLowerCase()
-          .replace(/[.,!?;:"'()«»…—–-]/g, "")
-          .trim();
-        if (!clean) return { text: "", dir: "" };
+      async function translateAuto(rawText) {
+        const trimmed = String(rawText || "").trim();
+        if (!trimmed) return { text: "", dir: "", source: "" };
 
-        if (isGeorgian(clean)) {
-          const cacheKey = "ka_en:" + clean;
-          if (DICT_KA_EN[clean]) return { text: DICT_KA_EN[clean], dir: "KA→EN" };
-          if (transCache[cacheKey]) return { text: transCache[cacheKey], dir: "KA→EN" };
-          if (navigator.onLine) {
-            try {
-              const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=ka|en`);
-              const data = await res.json();
-              const out = data?.responseData?.translatedText;
-              if (out && out.toLowerCase() !== clean) {
-                transCache[cacheKey] = out;
-                storage.setItem("mari_trans_cache", JSON.stringify(transCache));
-                updateDictCounter();
-                return { text: out, dir: "KA→EN" };
-              }
-            } catch (_) {}
-          }
-          return { text: "ოფლაინში ვერ მოიძებნა", dir: "KA→EN" };
-        } else {
-          const cacheKey = "en_ka:" + clean;
-          if (DICT_EN_KA[clean]) return { text: DICT_EN_KA[clean], dir: "EN→KA" };
-          if (transCache[cacheKey]) return { text: transCache[cacheKey], dir: "EN→KA" };
-          if (navigator.onLine) {
-            try {
-              const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|ka`);
-              const data = await res.json();
-              const out = data?.responseData?.translatedText;
-              if (out && out.toLowerCase() !== clean) {
-                transCache[cacheKey] = out;
-                storage.setItem("mari_trans_cache", JSON.stringify(transCache));
-                updateDictCounter();
-                return { text: out, dir: "EN→KA" };
-              }
-            } catch (_) {}
-          }
-          return { text: "ოფლაინში ვერ მოიძებნა", dir: "EN→KA" };
+        const kaInput = isGeorgian(trimmed);
+        const dir = kaInput ? "KA→EN" : "EN→KA";
+        const pair = kaInput ? "ka|en" : "en|ka";
+        const cleanSingle = trimmed.toLowerCase().replace(/[.,!?;:"'()«»…—–-]/g, "").trim();
+        const isSingleWord = !/\s+/.test(cleanSingle);
+
+        if (isSingleWord) {
+          const localHit = kaInput ? DICT_KA_EN[cleanSingle] : DICT_EN_KA[cleanSingle];
+          if (localHit) return { text: localHit, dir, source: "ლოკალური" };
         }
+
+        const cacheKey = `${pair}:${trimmed.toLowerCase()}`;
+        if (transCache[cacheKey]) return { text: transCache[cacheKey], dir, source: "ქეში" };
+
+        if (navigator.onLine) {
+          try {
+            const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${pair}`);
+            const data = await res.json();
+            const out = data?.responseData?.translatedText;
+            if (out && out.trim() && out.trim().toLowerCase() !== trimmed.toLowerCase()) {
+              transCache[cacheKey] = out.trim();
+              storage.setItem("mari_trans_cache", JSON.stringify(transCache));
+              updateDictCounter();
+              return { text: out.trim(), dir, source: "ონლაინ" };
+            }
+          } catch (_) {}
+        }
+
+        if (!isSingleWord) {
+          const words = trimmed.split(/(\s+)/).map(tok => {
+            if (/^\s+$/.test(tok)) return tok;
+            const w = tok.toLowerCase().replace(/[.,!?;:"'()«»…—–-]/g, "");
+            return (kaInput ? DICT_KA_EN[w] : DICT_EN_KA[w]) || tok;
+          }).join("");
+          return { text: words, dir, source: "ოფლაინ ნაწილობრივი" };
+        }
+
+        return { text: "ოფლაინში ვერ მოიძებნა", dir, source: "ოფლაინ" };
       }
 
       function computeDailyScore() {
@@ -528,9 +542,10 @@
       }
 
       function addVocabCard(en, ka) {
-        const cleanEn = String(en || "").toLowerCase().replace(/[^a-zა-ჰ'-]/g, "").trim();
+        const cleanEn = String(en || "").trim();
         if (!cleanEn) return;
-        if (!savedVocab.some(x => x.en === cleanEn)) {
+        const key = cleanEn.toLowerCase();
+        if (!savedVocab.some(x => x.en.toLowerCase() === key)) {
           savedVocab.unshift({ en: cleanEn, ka: ka || "თარგმანი", known: 0 });
           storage.setItem("mari_vocab", JSON.stringify(savedVocab));
         }
@@ -566,6 +581,54 @@
           container.appendChild(span);
         });
       }
+
+      // Bidirectional translator widget
+      let lastTranslation = { src: "", out: "", dir: "" };
+      let trDebounce = null;
+      const trInput = document.getElementById("translator-input");
+      const trOutput = document.getElementById("translator-output");
+      const trPill = document.getElementById("translator-dir-pill");
+      const trStatus = document.getElementById("translator-status");
+
+      async function runTranslatorNow() {
+        const text = trInput.value.trim();
+        if (!text) {
+          trOutput.textContent = "თარგმანი აქ გამოჩნდება...";
+          trPill.textContent = "ავტო: EN ↔ KA";
+          trStatus.textContent = "";
+          lastTranslation = { src: "", out: "", dir: "" };
+          return;
+        }
+        trPill.textContent = isGeorgian(text) ? "KA → EN" : "EN → KA";
+        trStatus.textContent = "ითარგმნება...";
+        const res = await translateAuto(text);
+        trOutput.textContent = res.text || "—";
+        trPill.textContent = res.dir || "EN ↔ KA";
+        trStatus.textContent = res.source ? `წყარო: ${res.source}` : "";
+        lastTranslation = { src: text, out: res.text, dir: res.dir };
+        markActivity("readWords");
+      }
+
+      trInput.addEventListener("input", () => {
+        clearTimeout(trDebounce);
+        trDebounce = setTimeout(runTranslatorNow, 450);
+      });
+      document.getElementById("translator-run-btn").onclick = runTranslatorNow;
+      document.getElementById("translator-swap-btn").onclick = () => {
+        if (!lastTranslation.out) return;
+        trInput.value = lastTranslation.out;
+        runTranslatorNow();
+      };
+      document.getElementById("translator-save-btn").onclick = () => {
+        if (!lastTranslation.src || !lastTranslation.out) return;
+        if (lastTranslation.dir === "KA→EN") addVocabCard(lastTranslation.out, lastTranslation.src);
+        else addVocabCard(lastTranslation.src, lastTranslation.out);
+        trStatus.textContent = "დაემატა „ჩემი სიტყვები“-ს ბარათებში ✓";
+      };
+      document.getElementById("translator-clear-btn").onclick = () => {
+        trInput.value = "";
+        runTranslatorNow();
+      };
 
       document.querySelectorAll("nav button").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -616,8 +679,6 @@
       updTimer();
 
       renderClickableText(document.getElementById("a1-reader"), "I am a student. I live in Tbilisi. Every morning I drink coffee and water. She has a small cat.");
-      document.getElementById("apply-custom-text").onclick = () => renderClickableText(document.getElementById("custom-reader"), document.getElementById("custom-text-input").value.trim() || "Hello world.");
-      document.getElementById("clear-glosses").onclick = () => document.querySelectorAll(".inline-gloss").forEach(e => e.remove());
 
       const BOOKS = [
         {
@@ -797,7 +858,7 @@
         if (!savedVocab.length) return;
         const item = savedVocab[drillIdx];
         drillCount++; storage.setItem("mari_vocab_drills", String(drillCount));
-        const ok = document.getElementById("vocab-drill-input").value.trim().toLowerCase() === item.en;
+        const ok = document.getElementById("vocab-drill-input").value.trim().toLowerCase() === item.en.toLowerCase();
         if (ok) item.known = (item.known || 0) + 1;
         storage.setItem("mari_vocab", JSON.stringify(savedVocab));
         document.getElementById("vocab-drill-feedback").textContent = ok ? "სწორია ✓" : `სწორია: ${item.en}`;
