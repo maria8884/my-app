@@ -508,7 +508,38 @@
       document.getElementById("apply-custom-text").onclick = () => renderClickableText(document.getElementById("custom-reader"), document.getElementById("custom-text-input").value.trim() || "Hello world.");
       document.getElementById("clear-glosses").onclick = () => document.querySelectorAll(".inline-gloss").forEach(e => e.remove());
 
-      const BOOKS = Array.from({ length: 30 }, (_, i) => ({ title: `${i + 1}. A1 Story`, text: `Chapter ${i + 1}: I live in Tbilisi and drink coffee every morning.` }));
+      const BOOKS = [
+        { title: "1. The Red Apple", text: "I have a red apple in my bag. It is fresh and sweet. Every morning I eat one apple before work." },
+        { title: "2. Morning in Tbilisi", text: "The sun is bright in Tbilisi. People walk in the park and drink hot coffee. I love quiet mornings." },
+        { title: "3. My Small Cat", text: "She has a small white cat. The cat sleeps on the chair and likes warm milk." },
+        { title: "4. Two Friends", text: "Nino and Luka are friends. They meet near the book shop and talk about their day." },
+        { title: "5. At the Bakery", text: "I buy fresh bread and cheese. The baker smiles and says have a nice day." },
+        { title: "6. Rainy Afternoon", text: "Rain falls on the blue umbrella. We stay home, read books, and listen to music." },
+        { title: "7. A New Phone", text: "He has a new phone. He calls his mother every evening and sends short messages." },
+        { title: "8. The Blue Cup", text: "My favorite cup is blue. I drink water from it at my desk." },
+        { title: "9. Bus Number Ten", text: "The bus arrives at eight. Many students go to school and university." },
+        { title: "10. Green Garden", text: "Our garden has green trees and red flowers. Birds sing in the morning." },
+        { title: "11. First Day at Work", text: "I arrive early at the office. My team is kind and helps me learn." },
+        { title: "12. Dinner at Home", text: "We cook soup, salad, and rice. Everyone sits at the table together." },
+        { title: "13. Lost Key", text: "Where is my key? It is not on the table. It is inside my coat pocket." },
+        { title: "14. Sunday Market", text: "We visit the market on Sunday. We buy apples, lemons, and honey." },
+        { title: "15. A Short Trip", text: "They travel by train to the mountains. The view from the window is amazing." },
+        { title: "16. Library Card", text: "I get a new library card. Now I can borrow three books every week." },
+        { title: "17. Cold Tea", text: "The tea is cold now. Please make a fresh cup with lemon." },
+        { title: "18. Little Dog Max", text: "Max is a happy dog. He runs in the yard and plays with a ball." },
+        { title: "19. Late Train", text: "The train is ten minutes late. I read two pages while I wait." },
+        { title: "20. Clean Desk", text: "A clean desk helps me focus. I put my pen, notebook, and water bottle in order." },
+        { title: "21. Birthday Cake", text: "Today is Ana's birthday. We bring a chocolate cake and light candles." },
+        { title: "22. Winter Coat", text: "Winter is cold here. I wear a warm coat, hat, and gloves." },
+        { title: "23. Coffee Shop", text: "I sit near the window in the cafe. A barista brings a latte and a glass of water." },
+        { title: "24. Open Window", text: "Fresh air comes through the open window. The room feels light and calm." },
+        { title: "25. Good News", text: "I read a short email with good news. My exam result is very high." },
+        { title: "26. Evening Walk", text: "After dinner we take a slow walk. The street lamps shine on the road." },
+        { title: "27. Music Lesson", text: "She practices piano for twenty minutes. Every day she plays a little better." },
+        { title: "28. Small Notebook", text: "I write five new English words in my notebook. I review them tonight." },
+        { title: "29. Sunny Beach", text: "The water is clear and blue. We sit on the sand and rest." },
+        { title: "30. Ready for Tomorrow", text: "I pack my bag and set my alarm. Tomorrow is another good day to learn." }
+      ];
       const booksGrid = document.getElementById("books-grid");
       let currentBookText = BOOKS[0].text, bookSpokenText = "";
       function openBook(b) { currentBookText = b.text; document.getElementById("book-title").textContent = b.title; renderClickableText(document.getElementById("book-body"), b.text); }
