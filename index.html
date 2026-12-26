@@ -515,6 +515,86 @@ async function translateSingleChunk(trimmed, kaInput, dir, pair) {
   return { text: "ოფლაინში ვერ მოიძებნა", dir, source: "ოფლაინ" };
 }
 
+Object.keys(transCache).forEach((k) => {
+  if (/QUERY LENGTH LIMIT/i.test(String(transCache[k] || ""))) {
+    delete transCache[k];
+  }
+});
+storage.setItem("mari_trans_cache", JSON.stringify(transCache));
+
+function splitIntoChunks(text, maxLen = 220) {
+  const parts = text.match(/[^.!?…\n]+[.!?…\n]*|.+$/g) || [text];
+  const chunks = [];
+  let cur = "";
+  for (const p of parts) {
+    if (p.length > maxLen) {
+      if (cur.trim()) { chunks.push(cur.trim()); cur = ""; }
+      for (let i = 0; i < p.length; i += maxLen) {
+        const slice = p.slice(i, i + maxLen).trim();
+        if (slice) chunks.push(slice);
+      }
+      continue;
+    }
+    if ((cur + p).length > maxLen && cur.trim()) {
+      chunks.push(cur.trim());
+      cur = p;
+    } else {
+      cur += p;
+    }
+  }
+  if (cur.trim()) chunks.push(cur.trim());
+  return chunks;
+}
+
+function offlinePartialTranslate(trimmed, kaInput) {
+  return trimmed.split(/(\s+)/).map(tok => {
+    if (/^\s+$/.test(tok)) return tok;
+    const w = tok.toLowerCase().replace(/[.,!?;:"'()«»…—–-]/g, "");
+    return (kaInput ? DICT_KA_EN[w] : DICT_EN_KA[w]) || tok;
+  }).join("");
+}
+
+async function translateSingleChunk(trimmed, kaInput, dir, pair) {
+  const cleanSingle = trimmed.toLowerCase().replace(/[.,!?;:"'()«»…—–-]/g, "").trim();
+  const isSingleWord = !/\s+/.test(cleanSingle);
+
+  if (isSingleWord) {
+    const localHit = kaInput ? DICT_KA_EN[cleanSingle] : DICT_EN_KA[cleanSingle];
+    if (localHit) return { text: localHit, dir, source: "ლოკალური" };
+  }
+
+  const cacheKey = `${pair}:${trimmed.toLowerCase()}`;
+  const cached = transCache[cacheKey];
+  if (cached && !/QUERY LENGTH LIMIT/i.test(cached)) {
+    return { text: cached, dir, source: "ქეში" };
+  }
+
+  if (navigator.onLine) {
+    try {
+      const res = await fetch(
+        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${pair}`
+      );
+      const data = await res.json();
+      const out = (data?.responseData?.translatedText || "").trim();
+      if (
+        out &&
+        !/QUERY LENGTH LIMIT/i.test(out) &&
+        out.toLowerCase() !== trimmed.toLowerCase()
+      ) {
+        transCache[cacheKey] = out;
+        storage.setItem("mari_trans_cache", JSON.stringify(transCache));
+        updateDictCounter();
+        return { text: out, dir, source: "ონლაინ" };
+      }
+    } catch (_) {}
+  }
+
+  if (!isSingleWord) {
+    return { text: offlinePartialTranslate(trimmed, kaInput), dir, source: "ოფლაინ ნაწილობრივი" };
+  }
+  return { text: "ოფლაინში ვერ მოიძებნა", dir, source: "ოფლაინ" };
+}
+
 async function translateAuto(rawText) {
   const trimmed = String(rawText || "").trim();
   if (!trimmed) return { text: "", dir: "", source: "" };
@@ -523,17 +603,20 @@ async function translateAuto(rawText) {
   const dir = kaInput ? "KA→EN" : "EN→KA";
   const pair = kaInput ? "ka|en" : "en|ka";
 
-  const chunks = splitIntoChunks(trimmed, 380);
+  const chunks = splitIntoChunks(trimmed, 220);
   if (chunks.length === 1) {
     return translateSingleChunk(chunks[0], kaInput, dir, pair);
   }
 
   const results = [];
   const sources = new Set();
-  for (const ch of chunks) {
-    const r = await translateSingleChunk(ch, kaInput, dir, pair);
+  for (let i = 0; i < chunks.length; i++) {
+    const r = await translateSingleChunk(chunks[i], kaInput, dir, pair);
     results.push(r.text);
     if (r.source) sources.add(r.source);
+    if (i < chunks.length - 1) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
   }
   return {
     text: results.join(" "),
@@ -541,7 +624,6 @@ async function translateAuto(rawText) {
     source: `${Array.from(sources).join(" + ")} (${chunks.length} ნაწილი)`
   };
 }
-
 
       function computeDailyScore() {
         const week = readJSON("mari_week", []);
