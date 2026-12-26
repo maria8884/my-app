@@ -22,7 +22,7 @@
       <div class="flex items-center gap-3">
         <div class="bg-slate-950 border border-slate-800 rounded-2xl px-4 py-2 text-center">
           <div class="text-[11px] text-slate-400">პროგრესი</div>
-          <div id="progressText" class="text-lg font-bold text-sky-400">1 / 12</div>
+          <div id="progressText" class="text-lg font-bold text-sky-400">0 / 12</div>
         </div>
         <div class="bg-slate-950 border border-slate-800 rounded-2xl px-4 py-2 text-center">
           <div class="text-[11px] text-slate-400">ქულა</div>
@@ -188,13 +188,11 @@
       return match ? match[1] : null;
     }
 
-    // Google Drive-ის ფაილის ID-ის ამოღება
     function extractDriveId(url) {
       const match = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([a-zA-Z0-9_-]+)/);
       return match ? match[1] : null;
     }
 
-    // Vimeo-ს ვიდეოს ID-ის ამოღება
     function extractVimeoId(url) {
       const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
       return match ? match[1] : null;
@@ -216,7 +214,6 @@
         return;
       }
 
-      // 1. YouTube (ჩაშენების მაქსიმალური თავსებადობისთვის)
       const ytId = extractYouTubeId(url);
       if (ytId) {
         container.innerHTML = `
@@ -237,7 +234,6 @@
         return;
       }
 
-      // 2. Google Drive აუდიო / ვიდეო
       const driveId = extractDriveId(url);
       if (driveId) {
         container.innerHTML = `
@@ -251,7 +247,6 @@
         return;
       }
 
-      // 3. Vimeo ვიდეო
       const vimeoId = extractVimeoId(url);
       if (vimeoId) {
         container.innerHTML = `
@@ -266,30 +261,23 @@
         return;
       }
 
-      // 4. პირდაპირი აუდიო ფაილები (გაფართოებით)
       const lowerUrl = url.split('?')[0].toLowerCase();
       if (/\.(mp3|wav|ogg|m4a|aac|flac)$/.test(lowerUrl)) {
         container.innerHTML = `
           <div class="p-4 space-y-2">
-            <audio controls class="w-full" src="${url}">
-              შენს ბრაუზერს არ აქვს აუდიოს მხარდაჭერა.
-            </audio>
+            <audio controls class="w-full" src="${url}"></audio>
           </div>`;
         container.classList.remove('hidden');
         return;
       }
 
-      // 5. პირდაპირი ვიდეო ფაილები (გაფართოებით)
       if (/\.(mp4|webm|ogv|mov)$/.test(lowerUrl)) {
         container.innerHTML = `
-          <video controls class="w-full max-h-96 bg-black" src="${url}">
-            შენს ბრაუზერს არ აქვს ვიდეოს მხარდაჭერა.
-          </video>`;
+          <video controls class="w-full max-h-96 bg-black" src="${url}"></video>`;
         container.classList.remove('hidden');
         return;
       }
 
-      // 6. უნივერსალური ვარიანტი: თუ ლინკს გაფართოება არ უწერია, ვცდით აუდიოდაც და iframe-დაც
       container.innerHTML = `
         <div class="p-4 space-y-3">
           <p class="text-xs text-slate-400">ვცდით ბმულის გაშვებას აუდიო პლეერში:</p>
