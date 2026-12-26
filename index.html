@@ -31,20 +31,44 @@
       </div>
     </header>
 
+    <!-- აუდიო და ვიდეო პლეერის ბლოკი -->
+    <section class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-bold text-white">🎧 აუდიო და ვიდეო პლეერი</h2>
+        <span class="text-xs text-slate-400">YouTube, MP4 ან MP3 ლინკი</span>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="mediaUrlInput" type="url" placeholder="ჩასვი YouTube, ვიდეოს (.mp4) ან აუდიოს (.mp3) ლინკი..."
+          class="flex-1 bg-slate-950 border border-slate-700 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+        <div class="flex gap-2">
+          <button type="button" onclick="loadMedia()"
+            class="flex-1 sm:flex-none px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm rounded-2xl transition cursor-pointer">
+            გაშვება
+          </button>
+          <button type="button" onclick="clearMedia()"
+            class="px-4 py-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold text-sm rounded-2xl transition cursor-pointer">
+            გასუფთავება
+          </button>
+        </div>
+      </div>
+      <div id="mediaError" class="hidden text-sm p-3 rounded-2xl font-medium bg-rose-500/15 border border-rose-500/30 text-rose-300"></div>
+      <div id="mediaPlayerContainer" class="hidden w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800"></div>
+    </section>
+
     <!-- ტესტის ბლოკი -->
-    <section id="quizSection" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5">
-      <div class="w-full bg-slate-800 rounded-full h-2">
-        <div id="progressBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 8%"></div>
+    <section id="quizSection" class="space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sticky top-3 z-10 shadow-xl">
+        <div class="flex justify-between text-xs text-slate-400 mb-2">
+          <span>პროგრესი</span>
+          <span id="answeredCount">0 / 12 ნაპასუხებია</span>
+        </div>
+        <div class="w-full bg-slate-800 rounded-full h-2">
+          <div id="progressBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
       </div>
 
-      <div>
-        <span id="qCategory" class="text-xs font-semibold text-indigo-400 uppercase tracking-wider">კატეგორია</span>
-        <h2 id="qText" class="text-lg sm:text-xl font-bold text-white mt-1"></h2>
-      </div>
-
-      <div id="qBtns" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-
-      <div id="feedbackBox" class="hidden text-sm p-4 rounded-2xl font-medium"></div>
+      <!-- აქ ჩაიყრება 12-ვე კითხვა ერთდროულად -->
+      <div id="questionsList" class="space-y-4"></div>
     </section>
 
     <!-- შედეგების ბლოკი (დასასრულს ჩანს) -->
@@ -75,79 +99,274 @@
       { cat: "დრო / წინდებული", q: "The meeting is ___ 5 o'clock.", a: ["at", "in", "on", "to"], ok: 0, note: "ზუსტ საათთან ყოველთვის ვიყენებთ at-ს." }
     ];
 
-    let i = 0;
     let score = 0;
-    let answered = false;
+    let answeredCount = 0;
 
-    function render() {
-      if (i >= qs.length) {
-        document.getElementById('quizSection').classList.add('hidden');
-        document.getElementById('resultSection').classList.remove('hidden');
-        document.getElementById('finalScoreText').textContent = `შენი შედეგია: ${score} ქულა ${qs.length * 10}-დან!`;
-        return;
-      }
+    function renderAll() {
+      const container = document.getElementById('questionsList');
+      container.innerHTML = '';
+      score = 0;
+      answeredCount = 0;
+      document.getElementById('totalScore').textContent = '0';
+      document.getElementById('progressText').textContent = `0 / ${qs.length}`;
+      document.getElementById('answeredCount').textContent = `0 / ${qs.length} ნაპასუხებია`;
+      document.getElementById('progressBar').style.width = '0%';
+      document.getElementById('resultSection').classList.add('hidden');
 
-      answered = false;
-      const item = qs[i];
-      document.getElementById('qCategory').textContent = item.cat;
-      document.getElementById('qText').textContent = item.q;
-      document.getElementById('progressText').textContent = `${i + 1} / ${qs.length}`;
-      document.getElementById('progressBar').style.width = `${((i + 1) / qs.length) * 100}%`;
+      qs.forEach((item, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4';
 
-      const fb = document.getElementById('feedbackBox');
-      fb.classList.add('hidden');
+        const header = document.createElement('div');
+        header.innerHTML = `
+          <span class="text-xs font-semibold text-indigo-400 uppercase tracking-wider">${qIdx + 1}. ${item.cat}</span>
+          <h2 class="text-lg font-bold text-white mt-1">${item.q}</h2>
+        `;
+        card.appendChild(header);
 
-      const box = document.getElementById('qBtns');
-      box.innerHTML = '';
+        const btnGrid = document.createElement('div');
+        btnGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
 
-      item.a.forEach((opt, idx) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = opt;
-        b.className = 'w-full px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm transition cursor-pointer text-left';
-        b.onclick = () => checkAnswer(idx, b, item);
-        box.appendChild(b);
+        const fb = document.createElement('div');
+        fb.className = 'hidden text-sm p-3 rounded-2xl font-medium';
+
+        let isAnswered = false;
+
+        item.a.forEach((opt, optIdx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = opt;
+          b.className = 'w-full px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm transition cursor-pointer text-left';
+          b.onclick = () => {
+            if (isAnswered) return;
+            isAnswered = true;
+            answeredCount++;
+
+            const buttons = btnGrid.children;
+            if (optIdx === item.ok) {
+              score += 10;
+              document.getElementById('totalScore').textContent = score;
+              b.className = 'w-full px-4 py-3 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-sm text-left';
+              fb.textContent = `✅ სწორია! ${item.note}`;
+              fb.className = 'text-sm p-3 rounded-2xl font-medium bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+            } else {
+              b.className = 'w-full px-4 py-3 rounded-2xl bg-rose-500 text-white font-bold text-sm text-left';
+              buttons[item.ok].className = 'w-full px-4 py-3 rounded-2xl bg-emerald-500/30 border border-emerald-500 text-emerald-200 font-bold text-sm text-left';
+              fb.textContent = `❌ არასწორია. ${item.note}`;
+              fb.className = 'text-sm p-3 rounded-2xl font-medium bg-rose-500/15 border border-rose-500/30 text-rose-300';
+            }
+
+            fb.classList.remove('hidden');
+            document.getElementById('progressText').textContent = `${answeredCount} / ${qs.length}`;
+            document.getElementById('answeredCount').textContent = `${answeredCount} / ${qs.length} ნაპასუხებია`;
+            document.getElementById('progressBar').style.width = `${(answeredCount / qs.length) * 100}%`;
+
+            if (answeredCount === qs.length) {
+              const res = document.getElementById('resultSection');
+              document.getElementById('finalScoreText').textContent = `შენი შედეგია: ${score} ქულა ${qs.length * 10}-დან!`;
+              res.classList.remove('hidden');
+              res.scrollIntoView({ behavior: 'smooth' });
+            }
+          };
+          btnGrid.appendChild(b);
+        });
+
+        card.appendChild(btnGrid);
+        card.appendChild(fb);
+        container.appendChild(card);
       });
     }
 
-    function checkAnswer(idx, btn, item) {
-      if (answered) return;
-      answered = true;
+    function restartQuiz() {
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-      const fb = document.getElementById('feedbackBox');
-      const buttons = document.getElementById('qBtns').children;
+    function extractYouTubeId(url) {
+      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
+    }
 
-      if (idx === item.ok) {
-        score += 10;
-        document.getElementById('totalScore').textContent = score;
-        btn.className = 'w-full px-4 py-3 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-sm text-left';
-        fb.textContent = `✅ სწორია! ${item.note}`;
-        fb.className = 'text-sm p-4 rounded-2xl font-medium bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
-      } else {
-        btn.className = 'w-full px-4 py-3 rounded-2xl bg-rose-500 text-white font-bold text-sm text-left';
-        buttons[item.ok].className = 'w-full px-4 py-3 rounded-2xl bg-emerald-500/30 border border-emerald-500 text-emerald-200 font-bold text-sm text-left';
-        fb.textContent = `❌ არასწორია. ${item.note}`;
-        fb.className = 'text-sm p-4 rounded-2xl font-medium bg-rose-500/15 border border-rose-500/30 text-rose-300';
+    // Google Drive-ის ფაილის ID-ის ამოღება
+    function extractDriveId(url) {
+      const match = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([a-zA-Z0-9_-]+)/);
+      return match ? match[1] : null;
+    }
+
+    // Vimeo-ს ვიდეოს ID-ის ამოღება
+    function extractVimeoId(url) {
+      const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      return match ? match[1] : null;
+    }
+
+    function loadMedia() {
+      const input = document.getElementById('mediaUrlInput');
+      const container = document.getElementById('mediaPlayerContainer');
+      const errorBox = document.getElementById('mediaError');
+      const url = input.value.trim();
+
+      errorBox.classList.add('hidden');
+      container.innerHTML = '';
+
+      if (!url) {
+        errorBox.textContent = 'გთხოვ, ჯერ ჩასვი აუდიო ან ვიდეო ლინკი.';
+        errorBox.classList.remove('hidden');
+        container.classList.add('hidden');
+        return;
       }
 
-      fb.classList.remove('hidden');
+      // 1. YouTube (ჩაშენების მაქსიმალური თავსებადობისთვის)
+      const ytId = extractYouTubeId(url);
+      if (ytId) {
+        container.innerHTML = `
+          <div class="relative w-full" style="padding-top: 56.25%;">
+            <iframe class="absolute top-0 left-0 w-full h-full"
+              src="https://www.youtube-nocookie.com/embed/${ytId}?rel=0"
+              title="YouTube video player"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+          </div>
+          <div class="p-3 bg-slate-900 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <span>თუ ვიდეო არ ირთვება (ავტორმა აკრძალა ჩაშენება):</span>
+            <a href="${url}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-semibold">YouTube-ზე გახსნა ↗</a>
+          </div>`;
+        container.classList.remove('hidden');
+        return;
+      }
 
-      setTimeout(() => {
-        i++;
-        render();
-      }, 1500);
+      // 2. Google Drive აუდიო / ვიდეო
+      const driveId = extractDriveId(url);
+      if (driveId) {
+        container.innerHTML = `
+          <div class="relative w-full" style="padding-top: 56.25%;">
+            <iframe class="absolute top-0 left-0 w-full h-full"
+              src="https://drive.google.com/file/d/${driveId}/preview"
+              allow="autoplay"
+              allowfullscreen></iframe>
+          </div>`;
+        container.classList.remove('hidden');
+        return;
+      }
+
+      // 3. Vimeo ვიდეო
+      const vimeoId = extractVimeoId(url);
+      if (vimeoId) {
+        container.innerHTML = `
+          <div class="relative w-full" style="padding-top: 56.25%;">
+            <iframe class="absolute top-0 left-0 w-full h-full"
+              src="https://player.vimeo.com/video/${vimeoId}"
+              frameborder="0"
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowfullscreen></iframe>
+          </div>`;
+        container.classList.remove('hidden');
+        return;
+      }
+
+      // 4. პირდაპირი აუდიო ფაილები (გაფართოებით)
+      const lowerUrl = url.split('?')[0].toLowerCase();
+      if (/\.(mp3|wav|ogg|m4a|aac|flac)$/.test(lowerUrl)) {
+        container.innerHTML = `
+          <div class="p-4 space-y-2">
+            <audio controls class="w-full" src="${url}">
+              შენს ბრაუზერს არ აქვს აუდიოს მხარდაჭერა.
+            </audio>
+          </div>`;
+        container.classList.remove('hidden');
+        return;
+      }
+
+      // 5. პირდაპირი ვიდეო ფაილები (გაფართოებით)
+      if (/\.(mp4|webm|ogv|mov)$/.test(lowerUrl)) {
+        container.innerHTML = `
+          <video controls class="w-full max-h-96 bg-black" src="${url}">
+            შენს ბრაუზერს არ აქვს ვიდეოს მხარდაჭერა.
+          </video>`;
+        container.classList.remove('hidden');
+        return;
+      }
+
+      // 6. უნივერსალური ვარიანტი: თუ ლინკს გაფართოება არ უწერია, ვცდით აუდიოდაც და iframe-დაც
+      container.innerHTML = `
+        <div class="p-4 space-y-3">
+          <p class="text-xs text-slate-400">ვცდით ბმულის გაშვებას აუდიო პლეერში:</p>
+          <audio controls class="w-full" src="${url}"></audio>
+          <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <span>თუ არ გაეშვა, გახსენი პირდაპირ:</span>
+            <a href="${url}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-semibold">ბმულის გახსნა ↗</a>
+          </div>
+        </div>`;
+      container.classList.remove('hidden');
     }
 
-    function restartQuiz() {
-      i = 0;
-      score = 0;
-      document.getElementById('totalScore').textContent = '0';
-      document.getElementById('resultSection').classList.add('hidden');
-      document.getElementById('quizSection').classList.remove('hidden');
-      render();
+    function loadMedia() {
+      const input = document.getElementById('mediaUrlInput');
+      const container = document.getElementById('mediaPlayerContainer');
+      const errorBox = document.getElementById('mediaError');
+      const url = input.value.trim();
+
+      errorBox.classList.add('hidden');
+      container.innerHTML = '';
+
+      if (!url) {
+        errorBox.textContent = 'გთხოვ, ჯერ ჩასვი აუდიო ან ვიდეო ლინკი.';
+        errorBox.classList.remove('hidden');
+        container.classList.add('hidden');
+        return;
+      }
+
+      const ytId = extractYouTubeId(url);
+      if (ytId) {
+        container.innerHTML = `
+          <div class="relative w-full" style="padding-top: 56.25%;">
+            <iframe class="absolute top-0 left-0 w-full h-full"
+              src="https://www.youtube.com/embed/${ytId}"
+              title="YouTube video player"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+          </div>`;
+        container.classList.remove('hidden');
+        return;
+      }
+
+      const lowerUrl = url.split('?')[0].toLowerCase();
+      if (lowerUrl.endsWith('.mp3') || lowerUrl.endsWith('.wav') || lowerUrl.endsWith('.ogg') || lowerUrl.endsWith('.m4a')) {
+        container.innerHTML = `
+          <div class="p-4">
+            <audio controls class="w-full" src="${url}">
+              შენს ბრაუზერს არ აქვს აუდიოს მხარდაჭერა.
+            </audio>
+          </div>`;
+        container.classList.remove('hidden');
+        return;
+      }
+
+      if (lowerUrl.endsWith('.mp4') || lowerUrl.endsWith('.webm') || lowerUrl.endsWith('.ogv')) {
+        container.innerHTML = `
+          <video controls class="w-full max-h-96 bg-black" src="${url}">
+            შენს ბრაუზერს არ აქვს ვიდეოს მხარდაჭერა.
+          </video>`;
+        container.classList.remove('hidden');
+        return;
+      }
+
+      errorBox.textContent = 'გთხოვ, ჩასვი სწორი YouTube, MP4 ვიდეო ან MP3 აუდიო ლინკი.';
+      errorBox.classList.remove('hidden');
+      container.classList.add('hidden');
     }
 
-    render();
+    function clearMedia() {
+      document.getElementById('mediaUrlInput').value = '';
+      document.getElementById('mediaError').classList.add('hidden');
+      const container = document.getElementById('mediaPlayerContainer');
+      container.innerHTML = '';
+      container.classList.add('hidden');
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
