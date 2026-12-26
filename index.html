@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ka">
 <head>
   <meta charset="UTF-8" />
@@ -10,14 +10,13 @@
       --wall-glow-1: rgba(14, 165, 233, 0.18);
       --wall-glow-2: rgba(168, 85, 247, 0.15);
       --wall-glow-3: rgba(251, 146, 60, 0.18);
-      --card: rgba(255, 255, 255, 0.86);
-      --card-2: rgba(241, 247, 253, 0.95);
+      --card: rgba(255, 255, 255, 0.9);
+      --card-2: rgba(241, 247, 253, 0.96);
       --text: #0f172a;
       --muted: #475569;
       --accent: #0284c7;
       --accent-2: #16a34a;
       --violet: #7c3aed;
-      --warm: #ea580c;
       --danger: #dc2626;
       --border: rgba(15, 23, 42, 0.12);
     }
@@ -39,13 +38,13 @@
     }
     header {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(255, 255, 255, 0.84);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
-    h1 { font-size: 1.1rem; margin: 0; letter-spacing: 0.2px; }
+    h1 { font-size: 1.1rem; margin: 0; }
     .pill {
       background: var(--card-2); border: 1px solid var(--border);
       padding: 6px 11px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
@@ -53,50 +52,39 @@
     }
     .pill.score-pill {
       background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(124, 58, 237, 0.14));
-      border-color: rgba(2, 132, 199, 0.35);
-      color: #0c4a6e;
+      border-color: rgba(2, 132, 199, 0.35); color: #0c4a6e;
     }
     nav {
       display: flex; gap: 7px; overflow-x: auto; padding: 10px 16px;
-      border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, 0.78);
     }
     nav button {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
       padding: 8px 13px; border-radius: 12px; cursor: pointer; white-space: nowrap; font-size: 0.9rem;
-      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    nav button:hover { transform: translateY(-1px); border-color: var(--accent); }
     nav button.active {
       background: linear-gradient(135deg, #0284c7, #38bdf8);
-      color: #ffffff; font-weight: 700; border-color: transparent;
-      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+      color: #fff; font-weight: 700; border-color: transparent;
     }
     main { max-width: 1040px; margin: 0 auto; padding: 18px 16px 40px; display: grid; gap: 16px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);
     }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     button.btn {
-      background: var(--accent); color: #ffffff; border: none;
+      background: var(--accent); color: #fff; border: none;
       padding: 9px 14px; border-radius: 12px; font-weight: 700; cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    button.btn:hover { transform: translateY(-1px); opacity: 0.95; }
     button.btn.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
-    button.btn.ok { background: var(--accent-2); color: #ffffff; }
-    button.btn.violet { background: var(--violet); color: #ffffff; }
+    button.btn.ok { background: var(--accent-2); color: #fff; }
+    button.btn.violet { background: var(--violet); color: #fff; }
     button.btn.danger { background: rgba(220, 38, 38, 0.12); color: #991b1b; border: 1px solid rgba(220, 38, 38, 0.35); }
     button.btn.mic-live { background: var(--danger); color: #fff; box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.22); }
     input, textarea, select {
       width: 100%; background: var(--card-2); color: var(--text);
       border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 0.95rem;
     }
-    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
     .tracker-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 10px; }
     .day-box {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 13px;
@@ -104,62 +92,34 @@
     }
     .day-box.done { border-color: var(--accent-2); background: rgba(22, 163, 74, 0.14); color: #14532d; font-weight: 700; }
     .timer-num { font-size: 2.3rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #0369a1; }
-    .word {
-      position: relative; display: inline-block; padding: 1px 4px; border-radius: 6px;
-      cursor: pointer; transition: background 0.15s;
-    }
+    .word { display: inline-block; padding: 1px 4px; border-radius: 6px; cursor: pointer; }
     .word:hover { background: rgba(2, 132, 199, 0.16); }
     .word.active { background: rgba(22, 163, 74, 0.2); outline: 1px solid var(--accent-2); }
     .inline-gloss {
       display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; padding: 1px 8px; border-radius: 999px;
-      background: #0284c7; color: #ffffff; font-size: 0.78rem; font-weight: 700;
+      background: #0284c7; color: #fff; font-size: 0.78rem; font-weight: 700;
     }
     .inline-save-btn {
-      border: none; background: rgba(255, 255, 255, 0.92); color: #0f172a;
+      border: none; background: #fff; color: #0f172a;
       border-radius: 999px; padding: 0 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
     }
     .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-    .book-item {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; cursor: pointer;
-    }
+    .book-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; }
     .book-item:hover { border-color: var(--accent); }
     .chat-box { display: grid; gap: 8px; max-height: 300px; overflow-y: auto; margin: 10px 0; }
     .msg { padding: 10px 12px; border-radius: 12px; max-width: 85%; }
     .msg.user { background: rgba(2, 132, 199, 0.16); justify-self: end; }
     .msg.bot { background: var(--card-2); border: 1px solid var(--border); justify-self: start; }
     .quiz-opt { display: block; width: 100%; text-align: left; margin: 6px 0; }
-    .img-card {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; display: grid; gap: 10px; justify-items: center;
-    }
-    .media-frame {
-      width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
-      border: 1px solid var(--border); background: #0f172a;
-    }
+    .img-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: grid; gap: 10px; justify-items: center; }
+    .media-frame { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #0f172a; }
     .media-frame iframe, .media-frame video { width: 100%; height: 100%; border: 0; }
     .saved-list { display: grid; gap: 8px; margin-top: 10px; }
-    .saved-item {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
-    }
-    .eval-box {
-      background: var(--card-2); border: 1px solid rgba(124, 58, 237, 0.35);
-      border-radius: 14px; padding: 14px; margin-top: 10px;
-    }
-    .score-bar-wrap {
-      width: 100%; height: 12px; border-radius: 999px; background: rgba(15, 23, 42, 0.1);
-      overflow: hidden; margin: 8px 0;
-    }
-    .score-bar-fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #0284c7, #16a34a);
-      transition: width 0.25s ease;
-    }
-    .vocab-card {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; display: grid; gap: 10px;
-    }
+    .saved-item { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .eval-box { background: var(--card-2); border: 1px solid rgba(124, 58, 237, 0.35); border-radius: 14px; padding: 14px; margin-top: 10px; }
+    .score-bar-wrap { width: 100%; height: 12px; border-radius: 999px; background: rgba(15, 23, 42, 0.1); overflow: hidden; margin: 8px 0; }
+    .score-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #16a34a); transition: width 0.25s ease; }
+    .vocab-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
     .muted { color: var(--muted); font-size: 0.9rem; }
     .hidden { display: none; }
   </style>
@@ -190,18 +150,14 @@
   </nav>
 
   <main>
-    <!-- 1 & 2: Tracker + Timer + 20-point daily evaluation -->
     <section class="card tab-panel" id="tab-tracker">
-      <h2>1. კვირის ტრეკერი (ავტო-პტიჩკა ყოველ შესვლაზე)</h2>
-      <p class="muted">საიტზე ყოველი ახალი შესვლისას მომდევნო დღე ავტომატურად ინიშნება; ხელითაც შეგიძლია შეცვალო.</p>
+      <h2>1. კვირის ტრეკერი</h2>
       <div class="tracker-grid" id="tracker-grid"></div>
       <div class="row" style="margin-top:12px;">
         <button class="btn secondary" id="reset-week-btn">კვირის განულება</button>
       </div>
-
       <hr style="border:0; border-top:1px solid var(--border); margin:20px 0;" />
-
-      <h2>2. ყოველდღიური ტაიმერი (სავალდებულო 20 წუთი + სურვილით)</h2>
+      <h2>2. ყოველდღიური ტაიმერი (20 წთ + სურვილით)</h2>
       <div class="row" style="justify-content:space-between;">
         <div class="timer-num" id="timer-display">20:00</div>
         <div class="row">
@@ -211,11 +167,9 @@
           <button class="btn secondary" id="timer-bonus">+10 წთ სურვილით</button>
         </div>
       </div>
-      <p class="muted" id="timer-status">სტატუსი: მზადაა სავალდებულო 20-წუთიანი სესიისთვის.</p>
-
+      <p class="muted" id="timer-status">სტატუსი: მზადაა.</p>
       <hr style="border:0; border-top:1px solid var(--border); margin:20px 0;" />
-
-      <h2>ყოველდღიური შეფასება (20-ქულიანი სისტემა)</h2>
+      <h2>ყოველდღიური შეფასება (0–20)</h2>
       <div class="row" style="justify-content:space-between;">
         <strong id="daily-score-text">დღევანდელი შეფასება: 0 / 20 ქულა</strong>
         <button class="btn ok" id="save-daily-score-btn">დღის შეფასების დაფიქსირება</button>
@@ -225,12 +179,9 @@
       <div class="saved-list" id="score-history-list"></div>
     </section>
 
-    <!-- 3: Reader + Custom Text -->
     <section class="card tab-panel hidden" id="tab-reader">
       <h2>3. A1 ტექსტი — თარგმანი ადგილზევე</h2>
-      <p class="muted">დააჭირე სიტყვას — თარგმანი ადგილზე გამოჩნდება და <strong>+ ბარათში</strong> ღილაკით ჩაინიშნება.</p>
       <div id="a1-reader" style="font-size:1.15rem; padding:12px; background:var(--card-2); border-radius:12px;"></div>
-
       <h3 style="margin-top:18px;">შენი ტექსტის ჩასმა</h3>
       <textarea id="custom-text-input" rows="3" placeholder="ჩაწერე ან ჩასვი ინგლისური ტექსტი..."></textarea>
       <div class="row" style="margin-top:8px;">
@@ -240,10 +191,8 @@
       <div id="custom-reader" style="margin-top:10px; font-size:1.1rem; padding:12px; background:var(--card-2); border-radius:12px;"></div>
     </section>
 
-    <!-- 4: 30 Books Library + Quick Mic -->
     <section class="card tab-panel hidden" id="tab-library">
-      <h2>4. ბიბლიოთეკა — A1 დონის 30 წიგნი</h2>
-      <p class="muted">აირჩიე წიგნი, წაიკითხე სიტყვებზე დაჭერით ადგილზევე თარგმნით და შემდეგ მიკროფონით მომიყევი.</p>
+      <h2>4. 30 წიგნი</h2>
       <div id="book-reader" class="card" style="background:var(--card-2); margin-bottom:14px;">
         <h3 id="book-title">აირჩიე წიგნი</h3>
         <div id="book-body" style="font-size:1.08rem;"></div>
@@ -258,42 +207,468 @@
       <div class="books-grid" id="books-grid"></div>
     </section>
 
-    <!-- 5: Grammar + Q&A -->
     <section class="card tab-panel hidden" id="tab-grammar">
-      <h2>5. დღის 3 გრამატიკული გაკვეთილი</h2>
+      <h2>5. გრამატიკა</h2>
       <div id="daily-grammar" style="display:grid; gap:10px;"></div>
-
-      <h3 style="margin-top:18px;">კითხვა-პასუხის ფანჯარა</h3>
+      <h3 style="margin-top:18px;">კითხვა-პასუხი</h3>
       <div class="row">
-        <input id="grammar-q" placeholder="მაგ: როდის გამოიყენება do და does? ან რა არის a / an?" />
+        <input id="grammar-q" placeholder="მაგ: do და does?" />
         <button class="btn" id="grammar-ask">კითხვა</button>
       </div>
       <div class="chat-box" id="grammar-chat"></div>
     </section>
 
-    <!-- 6: Dialogues + Custom Topic -->
     <section class="card tab-panel hidden" id="tab-dialogues">
-      <h2>6. სიტუაციური დიალოგები და როლები</h2>
+      <h2>6. დიალოგები</h2>
       <div class="row">
         <select id="dialogue-topic" style="max-width:260px;">
-          <option value="cafe">კაფე (Cafe)</option>
-          <option value="shop">მაღაზია (Shop)</option>
-          <option value="salon">სალონი (Salon)</option>
+          <option value="cafe">კაფე</option>
+          <option value="shop">მაღაზია</option>
+          <option value="salon">სალონი</option>
           <option value="custom">საკუთარი თემა...</option>
         </select>
-        <input id="custom-topic-input" class="hidden" placeholder="ჩაწერე თემა (მაგ: აფთიაქი, სასტუმრო, ბანკი)" style="max-width:300px;" />
-        <button class="btn secondary" id="new-role-prompt">ახალი როლი / შეკითხვა</button>
+        <input id="custom-topic-input" class="hidden" placeholder="ჩაწერე თემა..." style="max-width:300px;" />
+        <button class="btn secondary" id="new-role-prompt">ახალი როლი</button>
       </div>
       <div class="chat-box" id="dialogue-chat"></div>
       <div class="row">
-        <input id="dialogue-input" placeholder="უპასუხე ინგლისურად ან ქართულად..." />
+        <input id="dialogue-input" placeholder="უპასუხე..." />
         <button class="btn ok" id="dialogue-send">გაგზავნა</button>
       </div>
     </section>
 
-    <!-- 7: Quiz -->
     <section class="card tab-panel hidden" id="tab-quiz">
-      <h2>7. ვიქტორინა (4 სავარაუდო პასუხი)</h2>
+      <h2>7. ვიქტორინა</h2>
       <div class="row" style="margin-bottom:10px;">
         <select id="quiz-category" style="max-width:280px;">
-          <option value="
+          <option value="books">წაკითხულ წიგნებზე</option>
+          <option value="general">საერთო თემებზე</option>
+        </select>
+        <button class="btn secondary" id="quiz-next">ახალი კითხვა</button>
+        <span class="pill" id="quiz-score">ქულა: 0</span>
+      </div>
+      <div id="quiz-box"></div>
+    </section>
+
+    <section class="card tab-panel hidden" id="tab-flashcards">
+      <h2>8. სურათების ბარათები (10)</h2>
+      <div class="row" style="margin-bottom:10px;">
+        <button class="btn secondary" id="fc-mode-btn">რეჟიმი: სურათი → სიტყვა</button>
+        <span class="pill" id="fc-index">ბარათი 1 / 10</span>
+      </div>
+      <div id="fc-stage"></div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn secondary" id="fc-prev">წინა</button>
+        <button class="btn secondary" id="fc-next">შემდეგი</button>
+      </div>
+    </section>
+
+    <section class="card tab-panel hidden" id="tab-media">
+      <h2>9. ვიდეო, აუდიო & ხმა</h2>
+      <div class="row">
+        <input id="media-title" placeholder="სათაური" style="max-width:240px;" />
+        <input id="media-video-url" placeholder="ვიდეო ბმული (YouTube ან .mp4)" />
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <input id="media-audio-url" placeholder="აუდიო ბმული (.mp3)" />
+        <button class="btn" id="media-open-video">ვიდეოს გახსნა</button>
+        <button class="btn ok" id="media-play-audio">აუდიოს ჩართვა</button>
+        <button class="btn secondary" id="media-save">ბმულის შენახვა</button>
+      </div>
+      <div id="video-wrap" class="media-frame hidden" style="margin-top:14px;"></div>
+      <div id="audio-wrap" style="margin-top:12px;"></div>
+      <div class="saved-list" id="saved-media-list"></div>
+      <hr style="border:0; border-top:1px solid var(--border); margin:22px 0;" />
+      <h2>მიკროფონი — შეფასება და გასწორება</h2>
+      <div class="row" style="margin-bottom:10px;">
+        <select id="mic-lang" style="max-width:220px;">
+          <option value="en-US">English (en-US)</option>
+          <option value="ka-GE">ქართული (ka-GE)</option>
+        </select>
+        <button class="btn violet" id="studio-mic-start">მიკროფონის ჩართვა</button>
+        <button class="btn secondary" id="studio-mic-stop">გაჩერება</button>
+        <button class="btn ok" id="studio-eval-btn">შეფასება და გასწორება</button>
+        <button class="btn danger" id="studio-clear-btn">გასუფთავება</button>
+      </div>
+      <textarea id="studio-target-text" rows="2" placeholder="ორიგინალი ტექსტი..."></textarea>
+      <textarea id="studio-transcript" rows="3" placeholder="ჩაწერილი ხმა..." style="margin-top:8px;"></textarea>
+      <div id="studio-eval-box" class="eval-box hidden"></div>
+    </section>
+
+    <section class="card tab-panel hidden" id="tab-vocab">
+      <h2>10. ჩემი სიტყვები & გამოკითხვა</h2>
+      <div class="row" style="margin-bottom:12px;">
+        <input id="manual-word-en" placeholder="ინგლისური სიტყვა" style="max-width:220px;" />
+        <input id="manual-word-ka" placeholder="ქართული თარგმანი" style="max-width:260px;" />
+        <button class="btn" id="manual-word-add">ბარათში დამატება</button>
+        <button class="btn violet" id="vocab-drill-start">გამოკითხვის დაწყება</button>
+      </div>
+      <div id="vocab-drill-box" class="vocab-card hidden" style="margin-bottom:14px;">
+        <div class="muted" id="vocab-drill-meta"></div>
+        <h3 id="vocab-drill-prompt" style="margin:0;"></h3>
+        <input id="vocab-drill-input" placeholder="პასუხი..." />
+        <div class="row">
+          <button class="btn ok" id="vocab-drill-check">შემოწმება</button>
+          <button class="btn secondary" id="vocab-drill-reveal">პასუხის ჩვენება</button>
+          <button class="btn secondary" id="vocab-drill-next">შემდეგი სიტყვა</button>
+        </div>
+        <div id="vocab-drill-feedback" class="muted"></div>
+      </div>
+      <div class="saved-list" id="saved-vocab-list"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const storage = (() => {
+        const mem = {};
+        try {
+          window.localStorage.setItem("__t", "1");
+          window.localStorage.removeItem("__t");
+          return window.localStorage;
+        } catch (_) {
+          return {
+            getItem: (k) => mem[k] ?? null,
+            setItem: (k, v) => { mem[k] = String(v); },
+            removeItem: (k) => { delete mem[k]; }
+          };
+        }
+      })();
+
+      const readJSON = (k, fallback) => {
+        try { return JSON.parse(storage.getItem(k) || "null") ?? fallback; }
+        catch (_) { return fallback; }
+      };
+
+      const DICT = {
+        i: "მე", am: "ვარ", a: "ერთი / არტიკლი", an: "ერთი / არტიკლი", the: "ის",
+        student: "სტუდენტი", live: "ვცხოვრობ", in: "-ში", tbilisi: "თბილისი", drink: "ვსვამ",
+        coffee: "ყავა", every: "ყოველ", morning: "დილა", like: "მომწონს", reading: "კითხვა",
+        short: "მოკლე", stories: "მოთხრობები", she: "ის", has: "აქვს", small: "პატარა",
+        cat: "კატა", dog: "ძაღლი", likes: "მოსწონს", milk: "რძე", we: "ჩვენ", go: "ვდივართ",
+        to: "-კენ", work: "სამსახური", buy: "ვყიდულობ", bread: "პური", water: "წყალი",
+        book: "წიგნი", city: "ქალაქი", friend: "მეგობარი", home: "სახლი", new: "ახალი",
+        sun: "მზე", red: "წითელი", blue: "ლურჯი", apple: "ვაშლი", phone: "ტელეფონი"
+      };
+
+      let savedVocab = readJSON("mari_vocab", []);
+      let drillCount = Number(storage.getItem("mari_vocab_drills") || "0") || 0;
+      let drillIdx = 0;
+
+      const todayKey = new Date().toISOString().slice(0, 10);
+      let activity = Object.assign(
+        { readWords: 0, timerDone: false, quizCorrect: 0, micUsed: false },
+        readJSON("mari_activity_" + todayKey, {})
+      );
+
+      function computeDailyScore() {
+        const week = readJSON("mari_week", []);
+        const trackerPts = week.some(Boolean) ? 4 : 0;
+        const timerPts = activity.timerDone ? 5 : 0;
+        const readPts = Math.min(4, activity.readWords);
+        const vocabPts = Math.min(3, drillCount + (savedVocab.length ? 1 : 0));
+        const quizPts = Math.min(2, activity.quizCorrect);
+        const micPts = activity.micUsed ? 2 : 0;
+        return { total: Math.min(20, trackerPts + timerPts + readPts + vocabPts + quizPts + micPts), trackerPts, timerPts, readPts, vocabPts, quizPts, micPts };
+      }
+
+      function updateDailyScore() {
+        const s = computeDailyScore();
+        document.getElementById("daily-score-pill").textContent = `დღის ქულა: ${s.total} / 20`;
+        document.getElementById("daily-score-text").textContent = `დღევანდელი შეფასება: ${s.total} / 20 ქულა`;
+        document.getElementById("daily-score-bar").style.width = `${(s.total / 20) * 100}%`;
+        document.getElementById("daily-score-breakdown").textContent =
+          `ტრეკერი: ${s.trackerPts}/4 • ტაიმერი: ${s.timerPts}/5 • კითხვა: ${s.readPts}/4 • ბარათები: ${s.vocabPts}/3 • ვიქტორინა: ${s.quizPts}/2 • ხმა: ${s.micPts}/2`;
+      }
+
+      function markActivity(key, inc = 1) {
+        if (key === "quizCorrect") activity.quizCorrect += inc;
+        else if (key === "readWords") activity.readWords += inc;
+        else activity[key] = true;
+        storage.setItem("mari_activity_" + todayKey, JSON.stringify(activity));
+        updateDailyScore();
+      }
+
+      function renderSavedVocab() {
+        const list = document.getElementById("saved-vocab-list");
+        list.innerHTML = "";
+        if (!savedVocab.length) {
+          list.innerHTML = `<div class="muted">ჯერ სიტყვები არ გაქვს ჩანიშნული.</div>`;
+          return;
+        }
+        savedVocab.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "saved-item";
+          row.innerHTML = `<div><strong>${item.en}</strong> — <span>${item.ka}</span> <span class="muted">(სწორი: ${item.known || 0})</span></div>`;
+          const del = document.createElement("button");
+          del.className = "btn danger";
+          del.textContent = "წაშლა";
+          del.onclick = () => {
+            savedVocab.splice(idx, 1);
+            storage.setItem("mari_vocab", JSON.stringify(savedVocab));
+            renderSavedVocab();
+          };
+          row.appendChild(del);
+          list.appendChild(row);
+        });
+      }
+
+      function addVocabCard(en, ka) {
+        const cleanEn = String(en || "").toLowerCase().replace(/[^a-z'-]/g, "").trim();
+        if (!cleanEn) return;
+        if (!savedVocab.some(x => x.en === cleanEn)) {
+          savedVocab.unshift({ en: cleanEn, ka: ka || "თარგმანი", known: 0 });
+          storage.setItem("mari_vocab", JSON.stringify(savedVocab));
+        }
+        renderSavedVocab();
+        updateDailyScore();
+      }
+
+      function renderClickableText(container, text) {
+        container.innerHTML = "";
+        text.split(/(\s+)/).forEach(tok => {
+          if (/^\s+$/.test(tok)) { container.appendChild(document.createTextNode(tok)); return; }
+          const span = document.createElement("span");
+          span.className = "word";
+          span.textContent = tok;
+          span.addEventListener("click", () => {
+            const next = span.nextElementSibling;
+            if (next && next.classList.contains("inline-gloss")) { next.remove(); span.classList.remove("active"); return; }
+            const clean = tok.toLowerCase().replace(/[^a-z']/g, "");
+            const glossText = DICT[clean] || "უცნობი სიტყვა";
+            const gloss = document.createElement("span");
+            gloss.className = "inline-gloss";
+            gloss.textContent = glossText;
+            const saveBtn = document.createElement("button");
+            saveBtn.className = "inline-save-btn";
+            saveBtn.textContent = "+ ბარათში";
+            saveBtn.onclick = (ev) => { ev.stopPropagation(); addVocabCard(tok, glossText); saveBtn.textContent = "✓"; };
+            gloss.appendChild(saveBtn);
+            span.classList.add("active");
+            span.after(gloss);
+            markActivity("readWords");
+          });
+          container.appendChild(span);
+        });
+      }
+
+      // Tabs
+      document.querySelectorAll("nav button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+          document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
+        });
+      });
+
+      // Tracker
+      const DAYS = ["ორშ", "სამ", "ოთხ", "ხუთ", "პარ", "შაბ", "კვი"];
+      const visits = (Number(storage.getItem("mari_visits") || "0") || 0) + 1;
+      storage.setItem("mari_visits", String(visits));
+      document.getElementById("visit-pill").textContent = `შესვლა: #${visits}`;
+      let weekDone = readJSON("mari_week", Array(7).fill(false));
+      if (!Array.isArray(weekDone) || weekDone.length !== 7) weekDone = Array(7).fill(false);
+      const nextIdx = weekDone.findIndex(x => !x);
+      if (nextIdx !== -1) { weekDone[nextIdx] = true; storage.setItem("mari_week", JSON.stringify(weekDone)); }
+      function renderTracker() {
+        const g = document.getElementById("tracker-grid"); g.innerHTML = "";
+        weekDone.forEach((done, i) => {
+          const d = document.createElement("div");
+          d.className = "day-box" + (done ? " done" : "");
+          d.innerHTML = `<div>${DAYS[i]}</div><div>${done ? "✓" : "○"}</div>`;
+          d.onclick = () => { weekDone[i] = !weekDone[i]; storage.setItem("mari_week", JSON.stringify(weekDone)); renderTracker(); updateDailyScore(); };
+          g.appendChild(d);
+        });
+        document.getElementById("tracker-pill").textContent = `კვირა: ${weekDone.filter(Boolean).length}/7`;
+      }
+      document.getElementById("reset-week-btn").onclick = () => { weekDone = Array(7).fill(false); storage.setItem("mari_week", JSON.stringify(weekDone)); renderTracker(); updateDailyScore(); };
+      renderTracker();
+
+      // Timer
+      let secondsLeft = 1200, timerId = null;
+      const updTimer = () => {
+        const t = `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:${String(secondsLeft % 60).padStart(2, "0")}`;
+        document.getElementById("timer-display").textContent = t; document.getElementById("timer-pill").textContent = t;
+      };
+      document.getElementById("timer-start").onclick = () => {
+        if (timerId) return;
+        timerId = setInterval(() => {
+          if (secondsLeft > 0) { secondsLeft--; updTimer(); }
+          else { clearInterval(timerId); timerId = null; markActivity("timerDone"); }
+        }, 1000);
+      };
+      document.getElementById("timer-pause").onclick = () => { clearInterval(timerId); timerId = null; };
+      document.getElementById("timer-reset").onclick = () => { clearInterval(timerId); timerId = null; secondsLeft = 1200; updTimer(); };
+      document.getElementById("timer-bonus").onclick = () => { secondsLeft += 600; updTimer(); };
+      updTimer();
+
+      // Reader & Books
+      renderClickableText(document.getElementById("a1-reader"), "I am a student. I live in Tbilisi. Every morning I drink coffee and water. She has a small cat.");
+      document.getElementById("apply-custom-text").onclick = () => renderClickableText(document.getElementById("custom-reader"), document.getElementById("custom-text-input").value.trim() || "Hello world.");
+      document.getElementById("clear-glosses").onclick = () => document.querySelectorAll(".inline-gloss").forEach(e => e.remove());
+
+      const BOOKS = Array.from({ length: 30 }, (_, i) => ({ title: `${i + 1}. A1 Story`, text: `Chapter ${i + 1}: I live in Tbilisi and drink coffee every morning.` }));
+      const booksGrid = document.getElementById("books-grid");
+      let currentBookText = BOOKS[0].text, bookSpokenText = "";
+      function openBook(b) { currentBookText = b.text; document.getElementById("book-title").textContent = b.title; renderClickableText(document.getElementById("book-body"), b.text); }
+      BOOKS.forEach(b => { const el = document.createElement("div"); el.className = "book-item"; el.textContent = b.title; el.onclick = () => openBook(b); booksGrid.appendChild(el); });
+      openBook(BOOKS[0]);
+
+      // Speech
+      function createRec(lang, onText, onEnd) {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { alert("ამ ბრაუზერში მიკროფონის ამოცნობა არ აქტიურდება."); return null; }
+        const r = new SR(); r.lang = lang; r.interimResults = true; r.continuous = true;
+        let fin = "";
+        r.onresult = (e) => {
+          let inter = "";
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            if (e.results[i].isFinal) fin += " " + e.results[i][0].transcript;
+            else inter += e.results[i][0].transcript;
+          }
+          onText((fin + " " + inter).trim());
+        };
+        r.onend = () => onEnd && onEnd();
+        return r;
+      }
+      function evalText(target, spoken) {
+        const w = (s) => s.toLowerCase().replace(/[^a-zა-ჰ0-9\s]/g, "").split(/\s+/).filter(Boolean);
+        const sw = w(spoken); if (!sw.length) return { score: 0, msg: "ჯერ მომიყევი ან ჩაწერე ტექსტი." };
+        const tw = w(target);
+        const set = new Set(sw);
+        const match = tw.filter(x => set.has(x)).length;
+        const score = tw.length ? Math.max(40, Math.min(100, Math.round((match / tw.length) * 100))) : 80;
+        return { score, msg: score >= 75 ? "კარგი მონაყოლია!" : "სცადე კიდევ ერთხელ და მეტი საკვანძო სიტყვა გამოიყენე." };
+      }
+      let bookRec = null;
+      const bookMicBtn = document.getElementById("book-mic-btn");
+      bookMicBtn.onclick = () => {
+        if (bookRec) { bookRec.stop(); return; }
+        bookRec = createRec("en-US", (t) => { bookSpokenText = t; markActivity("micUsed"); document.getElementById("book-spoken-out").textContent = "მონაყოლი: " + t; }, () => { bookRec = null; bookMicBtn.classList.remove("mic-live"); });
+        if (bookRec) { bookMicBtn.classList.add("mic-live"); bookRec.start(); }
+      };
+      document.getElementById("book-eval-btn").onclick = () => {
+        const r = evalText(currentBookText, bookSpokenText);
+        const b = document.getElementById("book-eval-out"); b.classList.remove("hidden"); b.textContent = `შეფასება: ${r.score}% — ${r.msg}`;
+      };
+      document.getElementById("book-mic-clear").onclick = () => { bookSpokenText = ""; document.getElementById("book-spoken-out").textContent = ""; document.getElementById("book-eval-out").classList.add("hidden"); };
+
+      // Grammar, Dialogues, Quiz, Flashcards, Media, Vocab
+      [["a / an / the", "არტიკლები"], ["do / does", "კითხვითი დამხმარე"], ["am / is / are", "ყოფნის ზმნა"]].forEach(([t, d]) => {
+        const el = document.createElement("div"); el.className = "card"; el.style.padding = "12px"; el.innerHTML = `<strong>${t}</strong><div class="muted">${d}</div>`;
+        document.getElementById("daily-grammar").appendChild(el);
+      });
+      const addChat = (id, txt, who) => { const box = document.getElementById(id); const m = document.createElement("div"); m.className = `msg ${who}`; m.textContent = txt; box.appendChild(m); box.scrollTop = box.scrollHeight; };
+      document.getElementById("grammar-ask").onclick = () => {
+        const q = document.getElementById("grammar-q").value.trim(); if (!q) return;
+        addChat("grammar-chat", q, "user");
+        addChat("grammar-chat", "Does გამოიყენება he/she/it-თან, Do — დანარჩენებთან.", "bot");
+        document.getElementById("grammar-q").value = "";
+      };
+
+      const topicSel = document.getElementById("dialogue-topic"), customTopicInp = document.getElementById("custom-topic-input");
+      const startDlg = () => { document.getElementById("dialogue-chat").innerHTML = ""; addChat("dialogue-chat", `Roleplay (${topicSel.value === "custom" ? (customTopicInp.value || "Custom") : topicSel.value}): Hello! How can I help?`, "bot"); };
+      topicSel.onchange = () => { customTopicInp.classList.toggle("hidden", topicSel.value !== "custom"); startDlg(); };
+      document.getElementById("new-role-prompt").onclick = startDlg;
+      document.getElementById("dialogue-send").onclick = () => { const i = document.getElementById("dialogue-input"); if (!i.value.trim()) return; addChat("dialogue-chat", i.value.trim(), "user"); addChat("dialogue-chat", "Nice! Can you ask the price?", "bot"); i.value = ""; };
+      startDlg();
+
+      let qScore = 0;
+      const Q = [{ q: "___ she live here?", opts: ["Do", "Does", "Am", "Are"], ans: 1 }, { q: "___ apple", opts: ["a", "an", "the", "no"], ans: 1 }];
+      const renderQ = () => {
+        const item = Q[Math.floor(Math.random() * Q.length)];
+        const box = document.getElementById("quiz-box"); box.innerHTML = `<h3>${item.q}</h3>`;
+        item.opts.forEach((o, i) => {
+          const b = document.createElement("button"); b.className = "btn secondary quiz-opt"; b.textContent = o;
+          b.onclick = () => { if (i === item.ans) { qScore++; markActivity("quizCorrect"); document.getElementById("quiz-score").textContent = `ქულა: ${qScore}`; b.style.borderColor = "var(--accent-2)"; } };
+          box.appendChild(b);
+        });
+      };
+      document.getElementById("quiz-next").onclick = renderQ; renderQ();
+
+      const CARDS = [["apple","🍎"],["cat","🐱"],["dog","🐶"],["book","📘"],["coffee","☕"],["sun","☀️"],["house","🏠"],["water","💧"],["bread","🍞"],["phone","📱"]];
+      let fcIdx = 0, rev = false;
+      const renderFC = () => {
+        const [w, e] = CARDS[fcIdx];
+        document.getElementById("fc-index").textContent = `ბარათი ${fcIdx + 1} / 10`;
+        const s = document.getElementById("fc-stage");
+        s.innerHTML = !rev
+          ? `<div class="img-card"><div style="font-size:4rem">${e}</div><input id="fc-in" placeholder="ინგლისურად..." style="max-width:260px"/><button class="btn ok" id="fc-chk">შემოწმება</button><div id="fc-fb" class="muted"></div></div>`
+          : `<div class="img-card"><input id="fc-lk" placeholder="სიტყვა..." style="max-width:260px"/><button class="btn" id="fc-sh">ჩვენება</button><div id="fc-out" style="font-size:4rem"></div></div>`;
+        if (!rev) document.getElementById("fc-chk").onclick = () => { document.getElementById("fc-fb").textContent = document.getElementById("fc-in").value.trim().toLowerCase() === w ? "სწორია ✓" : w; };
+        else document.getElementById("fc-sh").onclick = () => { const f = CARDS.find(x => x[0] === document.getElementById("fc-lk").value.trim().toLowerCase()); document.getElementById("fc-out").textContent = f ? f[1] : "?"; };
+      };
+      document.getElementById("fc-mode-btn").onclick = () => { rev = !rev; renderFC(); };
+      document.getElementById("fc-prev").onclick = () => { fcIdx = (fcIdx + 9) % 10; renderFC(); };
+      document.getElementById("fc-next").onclick = () => { fcIdx = (fcIdx + 1) % 10; renderFC(); };
+      renderFC();
+
+      let savedMedia = readJSON("mari_media", []);
+      const openVid = (u) => { if (!u) return; const w = document.getElementById("video-wrap"); w.classList.remove("hidden"); const m = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/); w.innerHTML = m ? `<iframe src="https://www.youtube.com/embed/${m[1]}" allowfullscreen></iframe>` : `<video controls src="${u}"></video>`; };
+      const playAud = (u) => { if (!u) return; document.getElementById("audio-wrap").innerHTML = `<audio controls autoplay src="${u}" style="width:100%"></audio>`; };
+      const renderMedia = () => {
+        const l = document.getElementById("saved-media-list"); l.innerHTML = "";
+        savedMedia.forEach((it, idx) => {
+          const r = document.createElement("div"); r.className = "saved-item"; r.innerHTML = `<strong>${it.title || "Media #" + (idx + 1)}</strong>`;
+          const b = document.createElement("div"); b.className = "row";
+          if (it.video) { const vb = document.createElement("button"); vb.className = "btn"; vb.textContent = "ვიდეო"; vb.onclick = () => openVid(it.video); b.appendChild(vb); }
+          if (it.audio) { const ab = document.createElement("button"); ab.className = "btn ok"; ab.textContent = "აუდიო"; ab.onclick = () => playAud(it.audio); b.appendChild(ab); }
+          const db = document.createElement("button"); db.className = "btn danger"; db.textContent = "წაშლა"; db.onclick = () => { savedMedia.splice(idx, 1); storage.setItem("mari_media", JSON.stringify(savedMedia)); renderMedia(); };
+          b.appendChild(db); r.appendChild(b); l.appendChild(r);
+        });
+      };
+      document.getElementById("media-open-video").onclick = () => openVid(document.getElementById("media-video-url").value.trim());
+      document.getElementById("media-play-audio").onclick = () => playAud(document.getElementById("media-audio-url").value.trim());
+      document.getElementById("media-save").onclick = () => { const title = document.getElementById("media-title").value.trim(), video = document.getElementById("media-video-url").value.trim(), audio = document.getElementById("media-audio-url").value.trim(); if (!video && !audio) return; savedMedia.unshift({ title, video, audio }); storage.setItem("mari_media", JSON.stringify(savedMedia)); renderMedia(); };
+      renderMedia();
+
+      let studioRec = null;
+      const stBtn = document.getElementById("studio-mic-start");
+      stBtn.onclick = () => { if (studioRec) return; studioRec = createRec(document.getElementById("mic-lang").value, (t) => { document.getElementById("studio-transcript").value = t; markActivity("micUsed"); }, () => { studioRec = null; stBtn.classList.remove("mic-live"); }); if (studioRec) { stBtn.classList.add("mic-live"); studioRec.start(); } };
+      document.getElementById("studio-mic-stop").onclick = () => { if (studioRec) studioRec.stop(); };
+      document.getElementById("studio-eval-btn").onclick = () => { const r = evalText(document.getElementById("studio-target-text").value, document.getElementById("studio-transcript").value); const box = document.getElementById("studio-eval-box"); box.classList.remove("hidden"); box.textContent = `შეფასება: ${r.score}% — ${r.msg}`; };
+      document.getElementById("studio-clear-btn").onclick = () => { document.getElementById("studio-transcript").value = ""; document.getElementById("studio-eval-box").classList.add("hidden"); };
+
+      document.getElementById("manual-word-add").onclick = () => { addVocabCard(document.getElementById("manual-word-en").value.trim(), document.getElementById("manual-word-ka").value.trim()); document.getElementById("manual-word-en").value = ""; document.getElementById("manual-word-ka").value = ""; };
+      const showDrill = () => {
+        if (!savedVocab.length) return;
+        drillIdx %= savedVocab.length;
+        const item = savedVocab[drillIdx];
+        document.getElementById("vocab-drill-box").classList.remove("hidden");
+        document.getElementById("vocab-drill-meta").textContent = `${drillIdx + 1} / ${savedVocab.length}`;
+        document.getElementById("vocab-drill-prompt").textContent = `თარგმნე: ${item.ka}`;
+        document.getElementById("vocab-drill-input").value = "";
+      };
+      document.getElementById("vocab-drill-start").onclick = showDrill;
+      document.getElementById("vocab-drill-check").onclick = () => {
+        if (!savedVocab.length) return;
+        const item = savedVocab[drillIdx];
+        drillCount++; storage.setItem("mari_vocab_drills", String(drillCount));
+        const ok = document.getElementById("vocab-drill-input").value.trim().toLowerCase() === item.en;
+        if (ok) item.known = (item.known || 0) + 1;
+        storage.setItem("mari_vocab", JSON.stringify(savedVocab));
+        document.getElementById("vocab-drill-feedback").textContent = ok ? "სწორია ✓" : `სწორია: ${item.en}`;
+        renderSavedVocab(); updateDailyScore();
+      };
+      document.getElementById("vocab-drill-reveal").onclick = () => { if (savedVocab.length) document.getElementById("vocab-drill-feedback").textContent = savedVocab[drillIdx].en; };
+      document.getElementById("vocab-drill-next").onclick = () => { drillIdx++; showDrill(); };
+
+      const renderHist = () => {
+        const hist = readJSON("mari_score_history", []);
+        const l = document.getElementById("score-history-list"); l.innerHTML = "";
+        hist.slice(0, 7).forEach(h => { const d = document.createElement("div"); d.className = "saved-item"; d.innerHTML = `<strong>${h.date}</strong><span>${h.score} / 20</span>`; l.appendChild(d); });
+      };
+      document.getElementById("save-daily-score-btn").onclick = () => {
+        const s = computeDailyScore();
+        const hist = readJSON("mari_score_history", []).filter(x => x.date !== todayKey);
+        hist.unshift({ date: todayKey, score: s.total });
+        storage.setItem("mari_score_history", JSON.stringify(hist));
+        renderHist();
+      };
+
+      renderSavedVocab(); renderHist(); updateDailyScore();
+    })();
+  </script>
+</body>
+</html>
