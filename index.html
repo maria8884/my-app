@@ -298,6 +298,277 @@
       container.classList.add('hidden');
     }
 
+    // === ტაბების გადართვა ===
+    function switchTab(tabName) {
+      document.querySelectorAll('.activity-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.className = 'tab-btn whitespace-nowrap px-4 py-2.5 rounded-2xl text-sm font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition cursor-pointer';
+      });
+      const panel = document.getElementById('panel-' + tabName);
+      if (panel) panel.classList.remove('hidden');
+      const activeBtn = document.getElementById('tab-' + tabName);
+      if (activeBtn) {
+        activeBtn.className = 'tab-btn whitespace-nowrap px-4 py-2.5 rounded-2xl text-sm font-semibold bg-emerald-500 text-slate-950 transition cursor-pointer';
+      }
+      if (tabName === 'vocab') renderSavedWords();
+      if (tabName === 'vocabQuiz') startVocabQuiz();
+    }
+
+    // === 1. მოთხრობა, თარგმნა და სიტყვების შენახვა ===
+    const defaultStory = "Every morning Anna goes to a small cafe near her flat. She loves coffee and fresh bread. Today she is ready for a new mission. She opens the menu and smiles. 'Where can I find the best tea?' she asks the waiter. The waiter says, 'Our green tea is amazing!' Anna orders tea, fish, and vegetables. After lunch, she asks for the bill and walks home happily.";
+
+    const miniDict = {
+      every: "ყოველი", morning: "დილა", anna: "ანა", goes: "მიდის", to: "-ში / -კენ",
+      a: "ერთი (არტიკლი)", small: "პატარა", cafe: "კაფე", near: "ახლოს", her: "მისი",
+      flat: "ბინა", she: "ის (მდ.)", loves: "უყვარს", coffee: "ყავა", and: "და",
+      fresh: "ახალი / ცხელი", bread: "პური", today: "დღეს", is: "არის", ready: "მზად",
+      for: "-თვის", new: "ახალი", mission: "მისია", opens: "აღებს", the: "არტიკლი",
+      menu: "მენიუ", smiles: "იღიმის", where: "სად", can: "შეუძლია", i: "მე",
+      find: "პოვნა", best: "საუკეთესო", tea: "ჩაი", asks: "ეკითხება", waiter: "მიმტანი",
+      says: "ამბობს", our: "ჩვენი", green: "მწვანე", amazing: "საოცარი", orders: "უკვეთავს",
+      fish: "თევზი", vegetables: "ბოსტნეული", after: "შემდეგ", lunch: "სადილი",
+      bill: "ანგარიში", walks: "სეირნობს / მიდის ფეხით", home: "სახლი", happily: "ბედნიერად"
+    };
+
+    let savedWords = JSON.parse(localStorage.getItem('mariaSavedWords') || '[]');
+    let currentSelected = { word: '', translation: '' };
+
+    function updateSavedCount() {
+      document.getElementById('savedWordsCount').textContent = savedWords.length;
+    }
+
+    function renderStoryText(text) {
+      const container = document.getElementById('storyContainer');
+      container.innerHTML = '';
+      const tokens = text.split(/(\s+)/);
+      tokens.forEach(tok => {
+        if (/^\s+$/.test(tok)) {
+          container.appendChild(document.createTextNode(tok));
+          return;
+        }
+        const span = document.createElement('span');
+        span.textContent = tok;
+        span.className = 'inline-block px-1 rounded-lg hover:bg-amber-500/25 hover:text-amber-200 cursor-pointer transition';
+        span.onclick = () => selectWord(tok);
+        container.appendChild(span);
+      });
+    }
+
+    function loadDefaultStory() {
+      renderStoryText(defaultStory);
+    }
+
+    function loadCustomStory() {
+      const text = document.getElementById('customTextInput').value.trim();
+      if (!text) return;
+      renderStoryText(text);
+    }
+
+    async function selectWord(rawWord) {
+      const clean = rawWord.replace(/[^a-zA-Z'-]/g, '').toLowerCase();
+      if (!clean) return;
+
+      const tooltip = document.getElementById('wordTooltip');
+      document.getElementById('tooltipWord').textContent = clean;
+      document.getElementById('tooltipTranslation').textContent = 'ითარგმნება...';
+      tooltip.classList.remove('hidden');
+
+      currentSelected = { word: clean, translation: '' };
+
+      if (miniDict[clean]) {
+        currentSelected.translation = miniDict[clean];
+        document.getElementById('tooltipTranslation').textContent = miniDict[clean];
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|ka`);
+        const data = await res.json();
+        const tr = data?.responseData?.translatedText || 'თარგმანი ვერ მოიძებნა';
+        currentSelected.translation = tr;
+        document.getElementById('tooltipTranslation').textContent = tr;
+      } catch (e) {
+        currentSelected.translation = 'ინტერნეტი სჭირდება თარგმნისთვის';
+        document.getElementById('tooltipTranslation').textContent = currentSelected.translation;
+      }
+    }
+
+    function saveCurrentWord() {
+      if (!currentSelected.word || !currentSelected.translation) return;
+      const exists = savedWords.some(w => w.word === currentSelected.word);
+      if (!exists) {
+        savedWords.unshift({ word: currentSelected.word, translation: currentSelected.translation });
+        localStorage.setItem('mariaSavedWords', JSON.stringify(savedWords));
+        updateSavedCount();
+      }
+      const btn = document.getElementById('saveWordBtn');
+      btn.textContent = '✓ შენახულია';
+      setTimeout(() => { btn.textContent = '+ სიტყვის შენახვა'; }, 1200);
+    }
+
+    function renderSavedWords() {
+      const list = document.getElementById('savedWordsList');
+      if (!savedWords.length) {
+        list.innerHTML = '<p class="text-slate-400 text-sm">ჯერ არცერთი სიტყვა არ გაქვს შენახული. გადადი „მოთხრობა & თარგმნა“-ში და დააჭირე სიტყვებს!</p>';
+        return;
+      }
+      list.innerHTML = '';
+      savedWords.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3';
+        row.innerHTML = `
+          <div>
+            <span class="font-bold text-white">${item.word}</span>
+            <span class="text-slate-500 mx-2">—</span>
+            <span class="text-emerald-300 font-medium">${item.translation}</span>
+          </div>
+          <button type="button" onclick="deleteSavedWord(${idx})" class="text-xs text-rose-400 hover:text-rose-300 cursor-pointer">წაშლა</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function deleteSavedWord(idx) {
+      savedWords.splice(idx, 1);
+      localStorage.setItem('mariaSavedWords', JSON.stringify(savedWords));
+      updateSavedCount();
+      renderSavedWords();
+    }
+
+    function clearSavedWords() {
+      savedWords = [];
+      localStorage.setItem('mariaSavedWords', JSON.stringify(savedWords));
+      updateSavedCount();
+      renderSavedWords();
+    }
+
+    // === 4. შენახული სიტყვების ქვიზი ===
+    function startVocabQuiz() {
+      const area = document.getElementById('vocabQuizArea');
+      if (savedWords.length < 2) {
+        area.innerHTML = '<p class="text-amber-300 text-sm">ქვიზისთვის მინიმუმ 2 შენახული სიტყვა გჭირდება. შეინახე სიტყვები მოთხრობიდან!</p>';
+        return;
+      }
+      const target = savedWords[Math.floor(Math.random() * savedWords.length)];
+      const others = savedWords.filter(w => w.word !== target.word).sort(() => 0.5 - Math.random()).slice(0, 3);
+      const options = [target, ...others].sort(() => 0.5 - Math.random());
+
+      area.innerHTML = `
+        <div class="text-xs text-slate-400">როგორ ითარგმნება ეს სიტყვა?</div>
+        <div class="text-3xl font-bold text-white">${target.word}</div>
+        <div id="vQuizOpts" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2"></div>
+        <div id="vQuizFb" class="text-sm font-semibold min-h-[24px]"></div>
+      `;
+
+      const optsDiv = document.getElementById('vQuizOpts');
+      const fb = document.getElementById('vQuizFb');
+      let done = false;
+      options.forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = opt.translation;
+        b.className = 'w-full px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm transition cursor-pointer';
+        b.onclick = () => {
+          if (done) return;
+          done = true;
+          if (opt.word === target.word) {
+            score += 5;
+            document.getElementById('totalScore').textContent = score;
+            b.className = 'w-full px-4 py-3 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-sm';
+            fb.innerHTML = '<span class="text-emerald-400">✅ სწორია! +5 ქულა</span>';
+          } else {
+            b.className = 'w-full px-4 py-3 rounded-2xl bg-rose-500 text-white font-bold text-sm';
+            fb.innerHTML = `<span class="text-rose-400">❌ სწორი პასუხია: ${target.translation}</span>`;
+          }
+          setTimeout(startVocabQuiz, 1200);
+        };
+        optsDiv.appendChild(b);
+      });
+    }
+
+    // === 2. დიალოგი კაფეში ===
+    const cafeSteps = [
+      {
+        waiter: "Hello! Welcome to our cafe. What would you like?",
+        options: [
+          { text: "Can I have the menu, please?", ok: true, reply: "Of course! Here is the menu." },
+          { text: "Can I have the bill, please?", ok: false, reply: "Wait, you haven't ordered yet! Try asking for the menu." }
+        ]
+      },
+      {
+        waiter: "Are you ready to order?",
+        options: [
+          { text: "Yes, I want to order fish and vegetables.", ok: true, reply: "Great choice! Anything to drink?" },
+          { text: "I live in a flat.", ok: false, reply: "That's nice, but what would you like to eat?" }
+        ]
+      },
+      {
+        waiter: "Here is your food and tea. Enjoy!",
+        options: [
+          { text: "Thank you! Can we have the bill, please?", ok: true, reply: "Certainly! Have a wonderful day!" },
+          { text: "Where does she work?", ok: false, reply: "Try asking for the bill when you finish." }
+        ]
+      }
+    ];
+    let cafeIdx = 0;
+
+    function renderCafeStep() {
+      const chat = document.getElementById('cafeChat');
+      const opts = document.getElementById('cafeOptions');
+      opts.innerHTML = '';
+
+      if (cafeIdx >= cafeSteps.length) {
+        const done = document.createElement('div');
+        done.className = 'text-center text-emerald-400 font-bold text-sm py-2';
+        done.textContent = '🎉 დიალოგი წარმატებით დასრულდა!';
+        opts.appendChild(done);
+        return;
+      }
+
+      const step = cafeSteps[cafeIdx];
+      const wMsg = document.createElement('div');
+      wMsg.className = 'bg-slate-800 border border-slate-700 text-slate-100 text-sm px-4 py-2.5 rounded-2xl rounded-tl-sm max-w-[85%]';
+      wMsg.innerHTML = `<span class="text-[11px] text-amber-300 block mb-0.5">მიმტანი</span>${step.waiter}`;
+      chat.appendChild(wMsg);
+
+      step.options.forEach(o => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = o.text;
+        b.className = 'w-full text-left px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-sm font-medium transition cursor-pointer';
+        b.onclick = () => {
+          const uMsg = document.createElement('div');
+          uMsg.className = `ml-auto text-sm px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-[85%] ${o.ok ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-200' : 'bg-rose-500/20 border border-rose-500/40 text-rose-200'}`;
+          uMsg.innerHTML = `<span class="text-[11px] block mb-0.5 opacity-80">შენ</span>${o.text}`;
+          chat.appendChild(uMsg);
+
+          if (o.ok) {
+            const rMsg = document.createElement('div');
+            rMsg.className = 'bg-slate-800/60 text-slate-300 text-xs px-3 py-2 rounded-xl max-w-[85%]';
+            rMsg.textContent = o.reply;
+            chat.appendChild(rMsg);
+            cafeIdx++;
+            setTimeout(renderCafeStep, 600);
+          } else {
+            const rMsg = document.createElement('div');
+            rMsg.className = 'bg-rose-950/60 text-rose-300 text-xs px-3 py-2 rounded-xl max-w-[85%]';
+            rMsg.textContent = o.reply;
+            chat.appendChild(rMsg);
+          }
+        };
+        opts.appendChild(b);
+      });
+    }
+
+    function resetCafeDialog() {
+      cafeIdx = 0;
+      document.getElementById('cafeChat').innerHTML = '';
+      renderCafeStep();
+    }
+
+    updateSavedCount();
+    loadDefaultStory();
+    resetCafeDialog();
     renderAll();
   </script>
 </body>
