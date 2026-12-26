@@ -3,569 +3,562 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პერსონალური სასწავლო დაფა — A1 VIP</title>
+  <title>A1 VIP — სასწავლო დაფა (მრავალწახნაგოვანი მოზაიკა)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Georgian:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Noto Sans Georgian', 'Inter', sans-serif; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 14% 8%, rgba(255, 56, 100, 0.28), transparent 42%),
+        radial-gradient(circle at 86% 14%, rgba(0, 229, 255, 0.25), transparent 45%),
+        radial-gradient(circle at 52% 96%, rgba(163, 230, 53, 0.2), transparent 48%),
+        repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 2px, transparent 2px, transparent 32px),
+        repeating-linear-gradient(-60deg, rgba(168, 85, 247, 0.06) 0px, rgba(168, 85, 247, 0.06) 2px, transparent 2px, transparent 32px),
+        linear-gradient(155deg, #070914 0%, #110c2b 54%, #061826 100%);
+    }
+
+    /* სტუდიის კედლის ასიმეტრიული მრავალწახნაგოვანი განლაგება */
+    .studio-shell {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.7rem;
+      align-items: stretch;
+    }
+
+    @media (min-width: 1024px) {
+      .studio-shell {
+        grid-template-columns: 332px minmax(0, 1fr);
+      }
+    }
+
+    /* მრავალწახნაგოვანი მოზაიკის ქვების კედელი */
+    .mosaic-puzzle-rail {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.34rem;
+      padding: 0.65rem;
+      border-radius: 1.25rem;
+      background: linear-gradient(155deg, rgba(16, 20, 42, 0.94) 0%, rgba(30, 14, 58, 0.92) 60%, rgba(7, 36, 52, 0.94) 100%);
+      border: 1px solid rgba(0, 229, 255, 0.32);
+      box-shadow: 0 26px 65px -22px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      align-content: start;
+    }
+
+    @media (min-width: 1024px) {
+      .mosaic-puzzle-rail {
+        position: sticky;
+        top: 1.25rem;
+      }
+    }
+
+    /* მრავალწახნაგოვანი (ფასეტური) ქვები */
+    .mosaic-stone-btn,
+    .tab-btn {
+      position: relative;
+      min-height: 112px;
+      padding: 0.9rem 0.65rem;
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 900;
+      line-height: 1.22;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.28rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    /* კრისტალური წახნაგების შუქ-ჩრდილი */
+    .mosaic-stone-btn::before,
+    .tab-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.06) 38%, transparent 39%),
+        linear-gradient(315deg, rgba(0, 0, 0, 0.36) 0%, rgba(0, 0, 0, 0.08) 44%, transparent 45%);
+    }
+
+    .mosaic-stone-btn:hover,
+    .tab-btn:hover {
+      transform: scale(1.045);
+      filter: brightness(1.12) saturate(1.2);
+      z-index: 3;
+    }
+
+    .mosaic-stone-btn.active-tab,
+    .tab-btn.active-tab {
+      transform: scale(1.07);
+      z-index: 5;
+      filter: brightness(1.16) drop-shadow(0 0 18px rgba(0, 229, 255, 0.55));
+    }
+
+    /* მკვეთრი მრავალწახნაგოვანი პიგმენტები და ჭრილები */
+    .stone-story {
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      background: linear-gradient(135deg, #ff2a6d 0%, #ff7b00 55%, #ffd000 100%);
+      clip-path: polygon(22% 0, 78% 0, 100% 24%, 86% 100%, 50% 82%, 14% 100%, 0 24%);
+    }
+    .stone-grammar {
+      color: #04131c;
+      background: linear-gradient(135deg, #00e5ff 0%, #3b82f6 58%, #a855f7 100%);
+      clip-path: polygon(50% 0, 100% 22%, 88% 82%, 50% 100%, 12% 82%, 0 22%);
+    }
+    .stone-photos {
+      color: #061b12;
+      background: linear-gradient(135deg, #a3e635 0%, #10b981 58%, #06b6d4 100%);
+      clip-path: polygon(16% 0, 84% 0, 100% 50%, 84% 100%, 16% 100%, 0 50%);
+    }
+    .stone-library {
+      color: #160929;
+      background: linear-gradient(135deg, #facc15 0%, #fb7185 56%, #c084fc 100%);
+      clip-path: polygon(0 14%, 50% 0, 100% 14%, 92% 100%, 50% 84%, 8% 100%);
+    }
+    .stone-roleplay {
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      background: linear-gradient(135deg, #9333ea 0%, #ec4899 58%, #f97316 100%);
+      clip-path: polygon(50% 0, 100% 18%, 94% 100%, 50% 86%, 6% 100%, 0 18%);
+    }
+    .stone-arcade {
+      color: #04151f;
+      background: linear-gradient(135deg, #22d3ee 0%, #a3e635 58%, #fde047 100%);
+      clip-path: polygon(18% 0, 82% 0, 100% 34%, 76% 100%, 24% 100%, 0 34%);
+    }
+    .stone-trivia {
+      grid-column: 1 / -1;
+      min-height: 98px;
+      color: #070914;
+      background: linear-gradient(100deg, #ff2a6d 0%, #fde047 34%, #00e5ff 68%, #a855f7 100%);
+      clip-path: polygon(5% 0, 28% 28%, 50% 0, 72% 28%, 95% 0, 100% 62%, 78% 100%, 50% 76%, 22% 100%, 0 62%);
+    }
+
+    /* მთავარი პანელები — მრავალწახნაგოვანი კრისტალური ფილა */
+    .activity-panel {
+      position: relative;
+      background: linear-gradient(155deg, rgba(16, 22, 48, 0.96) 0%, rgba(26, 15, 54, 0.94) 58%, rgba(8, 34, 52, 0.96) 100%);
+      color: #f8fafc;
+      border: none;
+      clip-path: polygon(
+        48px 0,
+        50% 20px,
+        calc(100% - 48px) 0,
+        100% 48px,
+        100% calc(100% - 42px),
+        calc(100% - 54px) 100%,
+        50% calc(100% - 18px),
+        54px 100%,
+        0 calc(100% - 42px),
+        0 48px
+      );
+      padding: 3.1rem 2.2rem 2.5rem 2.2rem;
+      font-size: 1rem;
+      line-height: 1.72;
+      box-shadow: 0 28px 65px -22px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(0, 229, 255, 0.25);
+      overflow: hidden;
+    }
+
+    /* ფასეტური ფრიზი პანელის ზედა კიდეზე */
+    .activity-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 26px;
+      background: linear-gradient(90deg, #ff2a6d 0%, #fde047 26%, #a3e635 52%, #00e5ff 78%, #a855f7 100%);
+      clip-path: polygon(0 0, 100% 0, 90% 100%, 72% 22%, 50% 100%, 28% 22%, 10% 100%);
+    }
+
+    .action-btn {
+      min-height: 48px;
+      padding: 0.72rem 1.45rem;
+      border-radius: 0;
+      clip-path: polygon(16px 0, 50% 22%, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 50% 78%, 16px 100%, 0 50%);
+      font-size: 0.92rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ff2a6d 0%, #a855f7 52%, #00e5ff 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 14px 28px -10px rgba(0, 229, 255, 0.45);
+      transition: transform 0.16s ease, filter 0.18s ease;
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px) scale(1.035);
+      filter: brightness(1.14);
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-3 sm:p-6">
-  <div class="max-w-3xl mx-auto space-y-5">
-
-    <!-- სათაური და ქულა -->
-    <header class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <span class="inline-block text-xs font-semibold text-amber-300 bg-amber-500/15 px-3 py-1 rounded-full mb-2">A1 VIP • 12 აქტივობის პლატფორმა</span>
-        <h1 class="text-xl sm:text-2xl font-bold text-white">პერსონალური სასწავლო დაფა</h1>
+<body class="text-slate-100 min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-6">
+    <!-- ზედა პანელი -->
+    <header class="bg-slate-950/85 backdrop-blur rounded-3xl p-5 sm:p-6 border border-cyan-400/30 space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-500/20 text-cyan-300 border border-cyan-400/30 text-xs font-extrabold mb-2">
+            💎 A1 VIP • მრავალწახნაგოვანი მოზაიკა
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+            პერსონალური სასწავლო დაფა
+          </h1>
+          <p class="text-sm text-slate-300 mt-1">
+            როლური სცენარები, აზარტული რაუნდები, ფოტო-ბარათები და ინტელექტუალური ვიქტორინა ერთ კედელზე.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="px-4 py-2.5 rounded-2xl bg-indigo-50 text-slate-900">
+            <div class="text-[11px] font-bold uppercase text-indigo-600">ქულა</div>
+            <div id="scoreDisplay" class="text-xl font-black">120 pts</div>
+          </div>
+          <div class="px-4 py-2.5 rounded-2xl bg-emerald-50 text-slate-900">
+            <div class="text-[11px] font-bold uppercase text-emerald-700">დღის მისია</div>
+            <div id="timerDisplay" class="text-xl font-black">14 / 20 წთ</div>
+          </div>
+          <button type="button" onclick="addMissionMinutes(5)" class="action-btn">+5 წთ მისია</button>
+        </div>
       </div>
-      <div class="flex items-center gap-3">
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl px-4 py-2 text-center">
-          <div class="text-[11px] text-slate-400">შენახული</div>
-          <div id="savedWordsCount" class="text-lg font-bold text-amber-400">0</div>
-        </div>
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl px-4 py-2 text-center">
-          <div class="text-[11px] text-slate-400">პროგრესი</div>
-          <div id="progressText" class="text-lg font-bold text-sky-400">0 / 12</div>
-        </div>
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl px-4 py-2 text-center">
-          <div class="text-[11px] text-slate-400">ქულა</div>
-          <div id="totalScore" class="text-lg font-bold text-emerald-400">0</div>
-        </div>
+
+      <!-- კვირის დღეების ზოლი + სტამპები -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 border-t border-slate-200/70">
+        <div id="weekBar" class="flex flex-wrap gap-2"></div>
+        <div id="stampsBar" class="flex flex-wrap items-center gap-2 text-xs font-bold"></div>
       </div>
     </header>
 
-    <!-- ტაბების ნავიგაცია -->
-    <nav class="flex gap-2 overflow-x-auto pb-1">
-      <button id="tab-story" type="button" onclick="switchTab('story')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-2xl text-sm font-semibold bg-emerald-500 text-slate-950 transition cursor-pointer">
-        📖 მოთხრობა & თარგმნა
-      </button>
-      <button id="tab-cafe" type="button" onclick="switchTab('cafe')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-2xl text-sm font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition cursor-pointer">
-        ☕ დიალოგი კაფეში
-      </button>
-      <button id="tab-vocab" type="button" onclick="switchTab('vocab')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-2xl text-sm font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition cursor-pointer">
-        🗂️ ჩემი სიტყვები
-      </button>
-      <button id="tab-vocabQuiz" type="button" onclick="switchTab('vocabQuiz')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-2xl text-sm font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition cursor-pointer">
-        🧠 სიტყვების ქვიზი
-      </button>
-      <button id="tab-media" type="button" onclick="switchTab('media')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-2xl text-sm font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition cursor-pointer">
-        🎧 აუდიო / ვიდეო
-      </button>
-      <button id="tab-quiz" type="button" onclick="switchTab('quiz')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-2xl text-sm font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition cursor-pointer">
-        📝 A1 ტესტი (12)
-      </button>
-    </nav>
-
-    <!-- 1. მოთხრობა და საკუთარი ტექსტის თარგმნა -->
-    <section id="panel-story" class="activity-panel bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-bold text-white">📖 ინტერაქტიული მკითხველი</h2>
-          <p class="text-xs text-slate-400">დააჭირე ნებისმიერ ინგლისურ სიტყვას ქართული თარგმანისთვის და შესანახად.</p>
-        </div>
-        <button type="button" onclick="loadDefaultStory()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">
-          ნაგულისხმევი მოთხრობა
+    <div class="studio-shell">
+      <!-- მარცხენა ფაზლივით შეკრული მოზაიკური ქვების კედელი -->
+      <aside class="mosaic-puzzle-rail" aria-label="მოზაიკური ქვების ნავიგაცია">
+        <button id="tab-story" type="button" onclick="switchTab('story')" class="mosaic-stone-btn stone-story active-tab">
+          <span class="text-xl">📖</span>
+          <span>მოთხრობა & თარგმნა</span>
         </button>
-      </div>
-
-      <div class="space-y-2">
-        <label for="customTextInput" class="block text-xs font-semibold text-slate-300">ჩასვი შენი კოპირებული ინგლისური ტექსტი:</label>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <textarea id="customTextInput" rows="2" placeholder="მაგ., I want to learn English every day..."
-            class="flex-1 bg-slate-950 border border-slate-700 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
-          <button type="button" onclick="loadCustomStory()" class="px-5 py-2.5 bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-sm rounded-2xl transition cursor-pointer">
-            ტექსტის ჩატვირთვა
-          </button>
-        </div>
-      </div>
-
-      <div id="storyContainer" class="bg-slate-950 border border-slate-800 rounded-2xl p-5 text-base leading-9 text-slate-100"></div>
-
-      <div id="wordTooltip" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <span id="tooltipWord" class="text-lg font-bold text-amber-300"></span>
-          <span class="text-slate-400 mx-2">→</span>
-          <span id="tooltipTranslation" class="text-base font-semibold text-white"></span>
-        </div>
-        <button id="saveWordBtn" type="button" onclick="saveCurrentWord()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition cursor-pointer">
-          + სიტყვის შენახვა
+        <button id="tab-grammar" type="button" onclick="switchTab('grammar')" class="mosaic-stone-btn stone-grammar">
+          <span class="text-xl">📐</span>
+          <span>გრამატიკა</span>
         </button>
-      </div>
-    </section>
-
-    <!-- 2. დიალოგი კაფეში -->
-    <section id="panel-cafe" class="activity-panel hidden bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-white">☕ დიალოგი კაფეში</h2>
-        <button type="button" onclick="resetCafeDialog()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">
-          თავიდან
+        <button id="tab-photos" type="button" onclick="switchTab('photos')" class="mosaic-stone-btn stone-photos">
+          <span class="text-xl">🖼️</span>
+          <span>ფოტო-ბარათები</span>
         </button>
-      </div>
-      <div id="cafeChat" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3 min-h-[180px]"></div>
-      <div id="cafeOptions" class="space-y-2"></div>
-    </section>
-
-    <!-- 3. შენახული სიტყვები -->
-    <section id="panel-vocab" class="activity-panel hidden bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-white">🗂️ ჩემი შენახული სიტყვები</h2>
-        <button type="button" onclick="clearSavedWords()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-300 cursor-pointer">
-          ყველას წაშლა
+        <button id="tab-library" type="button" onclick="switchTab('library')" class="mosaic-stone-btn stone-library">
+          <span class="text-xl">📚</span>
+          <span>ბიბლიოთეკა</span>
         </button>
-      </div>
-      <div id="savedWordsList" class="space-y-2"></div>
-    </section>
-
-    <!-- 4. სიტყვების ქვიზი -->
-    <section id="panel-vocabQuiz" class="activity-panel hidden bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-white">🧠 შენახული სიტყვების ქვიზი</h2>
-        <button type="button" onclick="startVocabQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">
-          ახალი სიტყვა
+        <button id="tab-roleplay" type="button" onclick="switchTab('roleplay')" class="mosaic-stone-btn stone-roleplay">
+          <span class="text-xl">🎭</span>
+          <span>როლური რეჟიმი</span>
         </button>
-      </div>
-      <div id="vocabQuizArea" class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-3"></div>
-    </section>
-
-    <!-- 5. აუდიო და ვიდეო პლეერი -->
-    <section id="panel-media" class="activity-panel hidden bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <h2 class="text-base sm:text-lg font-bold text-white">🎧 აუდიო და ვიდეო პლეერი</h2>
-        <span class="text-xs text-slate-400">YouTube, Drive, MP4 ან MP3 ლინკი</span>
-      </div>
-      <div class="flex flex-col sm:flex-row gap-2">
-        <input id="mediaUrlInput" type="url" placeholder="ჩასვი YouTube, ვიდეოს (.mp4) ან აუდიოს (.mp3) ლინკი..."
-          class="flex-1 bg-slate-950 border border-slate-700 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
-        <div class="flex gap-2">
-          <button type="button" onclick="loadMedia()" class="flex-1 sm:flex-none px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm rounded-2xl transition cursor-pointer">
-            გაშვება
-          </button>
-          <button type="button" onclick="clearMedia()" class="px-4 py-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold text-sm rounded-2xl transition cursor-pointer">
-            გასუფთავება
-          </button>
-        </div>
-      </div>
-      <div id="mediaError" class="hidden text-sm p-3 rounded-2xl font-medium bg-rose-500/15 border border-rose-500/30 text-rose-300"></div>
-      <div id="mediaPlayerContainer" class="hidden w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800"></div>
-    </section>
-
-    <!-- 6. A1 ტესტი -->
-    <section id="panel-quiz" class="activity-panel hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4">
-        <div class="flex justify-between text-xs text-slate-400 mb-2">
-          <span>პროგრესი</span>
-          <span id="answeredCount">0 / 12 ნაპასუხებია</span>
-        </div>
-        <div class="w-full bg-slate-800 rounded-full h-2">
-          <div id="progressBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-      <div id="questionsList" class="space-y-4"></div>
-      <div id="resultSection" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-4">
-        <div class="text-4xl">🎉</div>
-        <h2 class="text-2xl font-bold text-white">მისია შესრულებულია!</h2>
-        <p id="finalScoreText" class="text-slate-300 text-lg"></p>
-        <button type="button" onclick="restartQuiz()" class="px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-2xl transition cursor-pointer">
-          თავიდან დაწყება
+        <button id="tab-arcade" type="button" onclick="switchTab('arcade')" class="mosaic-stone-btn stone-arcade">
+          <span class="text-xl">🎰</span>
+          <span>აზარტი & იუმორი</span>
         </button>
-      </div>
-    </section>
+        <button id="tab-trivia" type="button" onclick="switchTab('trivia')" class="mosaic-stone-btn stone-trivia">
+          <span class="text-xl">🧠</span>
+          <span>ინტელექტუალური ვიქტორინა</span>
+        </button>
+      </aside>
 
+      <!-- მთავარი არე -->
+      <main class="space-y-4 min-w-0">
+        <!-- ყავის ბარათი: მოზაიკის ქვემოთ / მოთხრობის ზემოთ -->
+        <section aria-label="ყავის ბარათი" class="rounded-3xl p-5 bg-slate-950/85 border border-amber-400/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-700 flex items-center justify-center text-3xl shadow-lg">
+              ☕
+            </div>
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Coffee Break</div>
+              <div class="text-lg font-black text-white">Warm Coffee — თბილი ყავა</div>
+              <div class="text-xs text-slate-300">„She orders a warm coffee before work.“</div>
+            </div>
+          </div>
+          <button type="button" onclick="saveWord('coffee', 'ყავა')" class="action-btn shrink-0">+ coffee (ყავა)</button>
+        </section>
+
+        <!-- 1. მოთხრობა -->
+        <section id="panel-story" class="activity-panel space-y-4">
+          <h2 class="text-xl font-extrabold">📖 მოთხრობა & თარგმნა</h2>
+          <div class="rounded-2xl p-4 bg-indigo-50/70 space-y-2">
+            <div class="font-bold text-indigo-900">Morning in Tbilisi</div>
+            <p class="text-slate-700">
+              Anna walks to the small café near the station. She orders a warm coffee and reads her notebook.
+              Every day she learns five new words before work.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="saveWord('station', 'სადგური')" class="action-btn">+ station (სადგური)</button>
+            <button type="button" onclick="saveWord('notebook', 'რვეული')" class="action-btn">+ notebook (რვეული)</button>
+            <button type="button" onclick="addScore(15, 'მოთხრობა დასრულდა!')" class="action-btn">✓ მოთხრობის დასრულება (+15)</button>
+          </div>
+          <div id="savedWordsList" class="flex flex-wrap gap-2 pt-1"></div>
+        </section>
+
+        <!-- 2. გრამატიკა -->
+        <section id="panel-grammar" class="activity-panel hidden space-y-4">
+          <h2 class="text-xl font-extrabold">📐 გრამატიკის პრაქტიკა</h2>
+          <p class="text-slate-700">ჩასვი სწორი ფორმა: <strong>„She ___ coffee every morning.“</strong></p>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="checkGrammar(false)" class="action-btn">drink</button>
+            <button type="button" onclick="checkGrammar(true)" class="action-btn">drinks</button>
+            <button type="button" onclick="checkGrammar(false)" class="action-btn">drinking</button>
+          </div>
+          <div id="grammarFeedback" class="text-sm font-bold text-slate-700"></div>
+        </section>
+
+        <!-- 3. ფოტო-ბარათები -->
+        <section id="panel-photos" class="activity-panel hidden space-y-4">
+          <h2 class="text-xl font-extrabold">🖼️ ფოტო-ბარათები</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <img
+              src="https://placehold.co/600x340/1e1b4b/e0e7ff?text=Coffee+Shop+%2F+Cafe"
+              onerror="this.src='https://placehold.co/600x340/0f172a/ffffff?text=A1+Card'"
+              alt="Coffee Shop"
+              class="w-full h-48 object-cover rounded-2xl"
+            />
+            <div class="space-y-3">
+              <input id="photoAnswer" type="text" placeholder="ჩაწერე ინგლისური სიტყვა (მაგ. cafe)..." class="w-full px-4 py-3" />
+              <button type="button" onclick="checkPhotoAnswer()" class="action-btn">პასუხის შემოწმება</button>
+              <div id="photoFeedback" class="text-sm font-bold text-slate-700"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. ბიბლიოთეკა -->
+        <section id="panel-library" class="activity-panel hidden space-y-3">
+          <h2 class="text-xl font-extrabold">📚 ბიბლიოთეკა</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl p-4 bg-white/80">
+              <div class="font-bold">A1 Travel Pack</div>
+              <p class="text-sm text-slate-600 mt-1">სადგური, ბილეთი, სასტუმრო, რუკა.</p>
+            </div>
+            <div class="rounded-2xl p-4 bg-white/80">
+              <div class="font-bold">Café & Barista</div>
+              <p class="text-sm text-slate-600 mt-1">შეკვეთა, ანგარიში, ყავა, მადლობა.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. როლური რეჟიმი -->
+        <section id="panel-roleplay" class="activity-panel hidden space-y-4">
+          <h2 class="text-xl font-extrabold">🎭 როლური რეჟიმი</h2>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setRole('კაფე', 'ბარისტა გეუბნება: შაქარი გაგვითავდა!')" class="action-btn">☕ კაფე</button>
+            <button type="button" onclick="setRole('სადგური', 'მატარებელი 10 წუთით აგვიანებს!')" class="action-btn">🚆 სადგური</button>
+            <button type="button" onclick="setRole('ბიბლიოთეკა', 'წიგნის დაბრუნების ვადა დღეს იწურება!')" class="action-btn">🏛️ ბიბლიოთეკა</button>
+          </div>
+          <div id="roleTwistBox" class="rounded-2xl p-4 bg-amber-50 text-amber-950 font-semibold">
+            აირჩიე სცენარი და მიიღე მოულოდნელი ტვისტი.
+          </div>
+          <button type="button" onclick="earnStamp()" class="action-btn">🏅 როლის დახურვა & სტამპი (+20)</button>
+        </section>
+
+        <!-- 6. აზარტი & იუმორი -->
+        <section id="panel-arcade" class="activity-panel hidden space-y-4">
+          <h2 class="text-xl font-extrabold">🎰 აზარტი & იუმორი</h2>
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 bg-fuchsia-50">
+            <div>
+              <div class="font-bold text-fuchsia-950">ბლეფი თუ სიმართლე: „Library“ ნიშნავს „ბიბლიოთეკას“.</div>
+              <div id="arcadeFeedback" class="text-sm text-fuchsia-800 mt-1">AI მენტორი მზადაა.</div>
+            </div>
+            <label class="inline-flex items-center gap-2 text-sm font-bold cursor-pointer">
+              <input id="doubleBetToggle" type="checkbox" class="w-4 h-4" />
+              Double or Nothing
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="playBluff(true)" class="action-btn">✅ სიმართლეა</button>
+            <button type="button" onclick="playBluff(false)" class="action-btn">🃏 ბლეფია</button>
+          </div>
+        </section>
+
+        <!-- 7. ინტელექტუალური ვიქტორინა -->
+        <section id="panel-trivia" class="activity-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-xl font-extrabold">🧠 ინტელექტუალური ვიქტორინა</h2>
+            <select id="triviaTopic" onchange="renderTrivia()" class="px-4 py-2 font-bold">
+              <option value="learned">ნასწავლი სიტყვები</option>
+              <option value="cafe">კაფე & საკვები</option>
+              <option value="travel">მოგზაურობა & ქალაქი</option>
+            </select>
+          </div>
+          <div id="triviaQuestion" class="text-lg font-extrabold text-slate-900"></div>
+          <div id="triviaOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="triviaFeedback" class="text-sm font-bold text-slate-700"></div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <script>
-    const qs = [
-      { cat: "კაფე / მოდალური ზმნა", q: "Where ___ I find coffee?", a: ["can", "do can", "cans", "am can"], ok: 0, note: "can-თან დამხმარე ზმნა do არ გვინდა!" },
-      { cat: "Present Simple", q: "Does she ___ in a flat?", a: ["live", "lives", "living", "to live"], ok: 0, note: "Does-ის შემდეგ ზმნას -s აღარ სჭირდება." },
-      { cat: "არტიკლები", q: "Is there ___ pharmacy in this street?", a: ["a", "some", "any", "an"], ok: 0, note: "მხოლობით რიცხვში კითხვით წინადადებაში ვიყენებთ a-ს." },
-      { cat: "კაფე / შეკვეთა", q: "Can we have the ___, please? (ანგარიში)", a: ["bill", "menu", "fish", "table"], ok: 0, note: "bill = ანგარიში, menu = მენიუ." },
-      { cat: "საიდუმლო კოდი", q: "I am ready ___ the mission.", a: ["for", "to", "at", "in"], ok: 0, note: "ready for something = მზად რაღაცისთვის." },
-      { cat: "Present Simple", q: "He ___ in a bank.", a: ["works", "work", "working", "is work"], ok: 0, note: "he/she/it-თან ზმნას ემატება -s." },
-      { cat: "კითხვის დასმა", q: "___ is my secret code?", a: ["Where", "When", "Who", "What"], ok: 0, note: "Where = სად." },
-      { cat: "ყოველდღიური ფრაზები", q: "Can I have the ___, please? (მენიუ)", a: ["menu", "bill", "water", "coffee"], ok: 0, note: "menu = მენიუ." },
-      { cat: "უარყოფითი ფორმა", q: "She ___ like tea.", a: ["doesn't", "don't", "isn't", "not"], ok: 0, note: "he/she/it-თან უარყოფაში ვიყენებთ doesn't-ს." },
-      { cat: "ზოგადი ცხოვრება", q: "I live in ___ flat.", a: ["a", "the", "an", "some"], ok: 0, note: "ზოგადად ბინაში ცხოვრება: in a flat." },
-      { cat: "საკვები / შეკვეთა", q: "I want to ___ fish and vegetables.", a: ["order", "buy", "make", "eat"], ok: 0, note: "order = შეკვეთა." },
-      { cat: "დრო / წინდებული", q: "The meeting is ___ 5 o'clock.", a: ["at", "in", "on", "to"], ok: 0, note: "ზუსტ საათთან ყოველთვის ვიყენებთ at-ს." }
-    ];
-
-    let score = 0;
-    let answeredCount = 0;
-
-    function renderAll() {
-      const container = document.getElementById('questionsList');
-      container.innerHTML = '';
-      score = 0;
-      answeredCount = 0;
-      document.getElementById('totalScore').textContent = '0';
-      document.getElementById('progressText').textContent = `0 / ${qs.length}`;
-      document.getElementById('answeredCount').textContent = `0 / ${qs.length} ნაპასუხებია`;
-      document.getElementById('progressBar').style.width = '0%';
-      document.getElementById('resultSection').classList.add('hidden');
-
-      qs.forEach((item, qIdx) => {
-        const card = document.createElement('div');
-        card.className = 'bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4';
-        card.innerHTML = `
-          <div>
-            <span class="text-xs font-semibold text-indigo-400 uppercase tracking-wider">${qIdx + 1}. ${item.cat}</span>
-            <h3 class="text-lg font-bold text-white mt-1">${item.q}</h3>
-          </div>
-        `;
-
-        const btnGrid = document.createElement('div');
-        btnGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
-        const fb = document.createElement('div');
-        fb.className = 'hidden text-sm p-3 rounded-2xl font-medium';
-        let isAnswered = false;
-
-        item.a.forEach((opt, optIdx) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.textContent = opt;
-          b.className = 'w-full px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm transition cursor-pointer text-left';
-          b.onclick = () => {
-            if (isAnswered) return;
-            isAnswered = true;
-            answeredCount++;
-            const buttons = btnGrid.children;
-            if (optIdx === item.ok) {
-              score += 10;
-              document.getElementById('totalScore').textContent = score;
-              b.className = 'w-full px-4 py-3 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-sm text-left';
-              fb.textContent = `✅ სწორია! ${item.note}`;
-              fb.className = 'text-sm p-3 rounded-2xl font-medium bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
-            } else {
-              b.className = 'w-full px-4 py-3 rounded-2xl bg-rose-500 text-white font-bold text-sm text-left';
-              buttons[item.ok].className = 'w-full px-4 py-3 rounded-2xl bg-emerald-500/30 border border-emerald-500 text-emerald-200 font-bold text-sm text-left';
-              fb.textContent = `❌ არასწორია. ${item.note}`;
-              fb.className = 'text-sm p-3 rounded-2xl font-medium bg-rose-500/15 border border-rose-500/30 text-rose-300';
-            }
-            fb.classList.remove('hidden');
-            document.getElementById('progressText').textContent = `${answeredCount} / ${qs.length}`;
-            document.getElementById('answeredCount').textContent = `${answeredCount} / ${qs.length} ნაპასუხებია`;
-            document.getElementById('progressBar').style.width = `${(answeredCount / qs.length) * 100}%`;
-            if (answeredCount === qs.length) {
-              const res = document.getElementById('resultSection');
-              document.getElementById('finalScoreText').textContent = `შენი შედეგია: ${score} ქულა ${qs.length * 10}-დან!`;
-              res.classList.remove('hidden');
-            }
-          };
-          btnGrid.appendChild(b);
-        });
-
-        card.appendChild(btnGrid);
-        card.appendChild(fb);
-        container.appendChild(card);
-      });
-    }
-
-    function restartQuiz() { renderAll(); }
-
-    function extractYouTubeId(url) {
-      const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      return match ? match[1] : null;
-    }
-
-    function extractDriveId(url) {
-      const match = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([a-zA-Z0-9_-]+)/);
-      return match ? match[1] : null;
-    }
-
-    function extractVimeoId(url) {
-      const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-      return match ? match[1] : null;
-    }
-
-    function loadMedia() {
-      const input = document.getElementById('mediaUrlInput');
-      const container = document.getElementById('mediaPlayerContainer');
-      const errorBox = document.getElementById('mediaError');
-      const url = input.value.trim();
-      errorBox.classList.add('hidden');
-      container.innerHTML = '';
-
-      if (!url) {
-        errorBox.textContent = 'გთხოვ, ჯერ ჩასვი აუდიო ან ვიდეო ლინკი.';
-        errorBox.classList.remove('hidden');
-        container.classList.add('hidden');
-        return;
-      }
-
-      const ytId = extractYouTubeId(url);
-      if (ytId) {
-        container.innerHTML = `
-          <div class="relative w-full" style="padding-top: 56.25%;">
-            <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0"
-              frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-          </div>
-          <div class="p-3 bg-slate-900 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-            <span>თუ ვიდეო არ ირთვება:</span>
-            <a href="${url}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-semibold">YouTube-ზე გახსნა ↗</a>
-          </div>`;
-        container.classList.remove('hidden');
-        return;
-      }
-
-      const driveId = extractDriveId(url);
-      if (driveId) {
-        container.innerHTML = `<div class="relative w-full" style="padding-top: 56.25%;"><iframe class="absolute top-0 left-0 w-full h-full" src="https://drive.google.com/file/d/${driveId}/preview" allow="autoplay" allowfullscreen></iframe></div>`;
-        container.classList.remove('hidden');
-        return;
-      }
-
-      const vimeoId = extractVimeoId(url);
-      if (vimeoId) {
-        container.innerHTML = `<div class="relative w-full" style="padding-top: 56.25%;"><iframe class="absolute top-0 left-0 w-full h-full" src="https://player.vimeo.com/video/${vimeoId}" frameborder="0" allowfullscreen></iframe></div>`;
-        container.classList.remove('hidden');
-        return;
-      }
-
-      const lowerUrl = url.split('?')[0].toLowerCase();
-      if (/\.(mp3|wav|ogg|m4a|aac|flac)$/.test(lowerUrl)) {
-        container.innerHTML = `<div class="p-4"><audio controls class="w-full" src="${url}"></audio></div>`;
-        container.classList.remove('hidden');
-        return;
-      }
-
-      if (/\.(mp4|webm|ogv|mov)$/.test(lowerUrl)) {
-        container.innerHTML = `<video controls class="w-full max-h-96 bg-black" src="${url}"></video>`;
-        container.classList.remove('hidden');
-        return;
-      }
-
-      container.innerHTML = `<div class="p-4 space-y-2"><audio controls class="w-full" src="${url}"></audio><a href="${url}" target="_blank" rel="noopener noreferrer" class="text-xs text-emerald-400 hover:underline font-semibold">ბმულის გახსნა ↗</a></div>`;
-      container.classList.remove('hidden');
-    }
-
-    function clearMedia() {
-      document.getElementById('mediaUrlInput').value = '';
-      document.getElementById('mediaError').classList.add('hidden');
-      const container = document.getElementById('mediaPlayerContainer');
-      container.innerHTML = '';
-      container.classList.add('hidden');
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll('.activity-panel').forEach(p => p.classList.add('hidden'));
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.className = 'tab-btn whitespace-nowrap px-4 py-2.5 rounded-2xl text-sm font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition cursor-pointer';
-      });
-      const panel = document.getElementById('panel-' + tabName);
-      if (panel) panel.classList.remove('hidden');
-      const activeBtn = document.getElementById('tab-' + tabName);
-      if (activeBtn) {
-        activeBtn.className = 'tab-btn whitespace-nowrap px-4 py-2.5 rounded-2xl text-sm font-semibold bg-emerald-500 text-slate-950 transition cursor-pointer';
-      }
-      if (tabName === 'vocab') renderSavedWords();
-      if (tabName === 'vocabQuiz') startVocabQuiz();
-    }
-
-    const defaultStory = "Every morning Anna goes to a small cafe near her flat. She loves coffee and fresh bread. Today she is ready for a new mission. She opens the menu and smiles. 'Where can I find the best tea?' she asks the waiter. The waiter says, 'Our green tea is amazing!' Anna orders tea, fish, and vegetables. After lunch, she asks for the bill and walks home happily.";
-    const miniDict = {
-      every: "ყოველი", morning: "დილა", anna: "ანა", goes: "მიდის", to: "-ში / -კენ",
-      a: "ერთი", small: "პატარა", cafe: "კაფე", near: "ახლოს", her: "მისი",
-      flat: "ბინა", she: "ის", loves: "უყვარს", coffee: "ყავა", and: "და",
-      fresh: "ახალი", bread: "პური", today: "დღეს", is: "არის", ready: "მზად",
-      for: "-თვის", new: "ახალი", mission: "მისია", opens: "აღებს", the: "არტიკლი",
-      menu: "მენიუ", smiles: "იღიმის", where: "სად", can: "შეუძლია", i: "მე",
-      find: "პოვნა", best: "საუკეთესო", tea: "ჩაი", asks: "ეკითხება", waiter: "მიმტანი",
-      says: "ამბობს", our: "ჩვენი", green: "მწვანე", amazing: "საოცარი", orders: "უკვეთავს",
-      fish: "თევზი", vegetables: "ბოსტნეული", after: "შემდეგ", lunch: "სადილი",
-      bill: "ანგარიში", walks: "სეირნობს", home: "სახლი", happily: "ბედნიერად"
+    const state = {
+      score: 120,
+      minutes: 14,
+      daysDone: [true, true, true, true, false, false, false],
+      stamps: ['☕ კაფე'],
+      words: [
+        { en: 'coffee', ka: 'ყავა' },
+        { en: 'ticket', ka: 'ბილეთი' }
+      ],
+      currentRole: 'კაფე'
     };
 
-    let savedWords = JSON.parse(localStorage.getItem('mariaSavedWords') || '[]');
-    let currentSelected = { word: '', translation: '' };
+    const weekDays = ['ორ', 'სამ', 'ოთხ', 'ხუთ', 'პარ', 'შაბ', 'კვი'];
 
-    function updateSavedCount() {
-      document.getElementById('savedWordsCount').textContent = savedWords.length;
+    const triviaBank = {
+      learned: { q: 'რას ნიშნავს „notebook“?', options: ['რვეული', 'ფანჯარა', 'ბილეთი', 'სკამი'], answer: 'რვეული' },
+      cafe: { q: 'რას ნიშნავს „bill / check“ კაფეში?', options: ['მენიუ', 'ანგარიში', 'კოვზი', 'მაგიდა'], answer: 'ანგარიში' },
+      travel: { q: 'რას ნიშნავს „station“?', options: ['სადგური', 'ბაღი', 'ბაზარი', 'სახლი'], answer: 'სადგური' }
+    };
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active-tab'));
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      if (activeBtn) activeBtn.classList.add('active-tab');
+
+      document.querySelectorAll('main > section[id^="panel-"]').forEach(panel => panel.classList.add('hidden'));
+      const activePanel = document.getElementById(`panel-${tabId}`);
+      if (activePanel) activePanel.classList.remove('hidden');
     }
 
-    function renderStoryText(text) {
-      const container = document.getElementById('storyContainer');
-      container.innerHTML = '';
-      text.split(/(\s+)/).forEach(tok => {
-        if (/^\s+$/.test(tok)) {
-          container.appendChild(document.createTextNode(tok));
-          return;
-        }
-        const span = document.createElement('span');
-        span.textContent = tok;
-        span.className = 'inline-block px-1 rounded-lg hover:bg-amber-500/25 hover:text-amber-200 cursor-pointer transition';
-        span.onclick = () => selectWord(tok);
-        container.appendChild(span);
-      });
+    function toggleMosaicPreview() {
+      const stage = document.getElementById('mosaicPreviewStage');
+      if (stage) stage.classList.toggle('hidden');
     }
 
-    function loadDefaultStory() { renderStoryText(defaultStory); }
-
-    function loadCustomStory() {
-      const text = document.getElementById('customTextInput').value.trim();
-      if (text) renderStoryText(text);
+    function addScore(pts, msg) {
+      state.score += pts;
+      renderHeader();
+      const toast = document.getElementById('triviaFeedback');
+      if (toast && msg) toast.textContent = `${msg} (+${pts} pts)`;
     }
 
-    async function selectWord(rawWord) {
-      const clean = rawWord.replace(/[^a-zA-Z'-]/g, '').toLowerCase();
-      if (!clean) return;
-      const tooltip = document.getElementById('wordTooltip');
-      document.getElementById('tooltipWord').textContent = clean;
-      document.getElementById('tooltipTranslation').textContent = 'ითარგმნება...';
-      tooltip.classList.remove('hidden');
-      currentSelected = { word: clean, translation: '' };
-
-      if (miniDict[clean]) {
-        currentSelected.translation = miniDict[clean];
-        document.getElementById('tooltipTranslation').textContent = miniDict[clean];
-        return;
+    function addMissionMinutes(mins) {
+      state.minutes = Math.min(20, state.minutes + mins);
+      if (state.minutes >= 20) {
+        const idx = state.daysDone.findIndex(d => !d);
+        if (idx !== -1) state.daysDone[idx] = true;
       }
+      renderHeader();
+    }
 
-      try {
-        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|ka`);
-        const data = await res.json();
-        const tr = data?.responseData?.translatedText || 'თარგმანი ვერ მოიძებნა';
-        currentSelected.translation = tr;
-        document.getElementById('tooltipTranslation').textContent = tr;
-      } catch (e) {
-        currentSelected.translation = 'ინტერნეტი სჭირდება';
-        document.getElementById('tooltipTranslation').textContent = currentSelected.translation;
+    function saveWord(en, ka) {
+      if (!state.words.some(w => w.en === en)) {
+        state.words.push({ en, ka });
+        state.score += 5;
       }
+      renderHeader();
+      renderWords();
     }
 
-    function saveCurrentWord() {
-      if (!currentSelected.word || !currentSelected.translation) return;
-      if (!savedWords.some(w => w.word === currentSelected.word)) {
-        savedWords.unshift({ word: currentSelected.word, translation: currentSelected.translation });
-        localStorage.setItem('mariaSavedWords', JSON.stringify(savedWords));
-        updateSavedCount();
+    function checkGrammar(isCorrect) {
+      const el = document.getElementById('grammarFeedback');
+      if (isCorrect) {
+        state.score += 10;
+        el.textContent = '✅ სწორია! Present Simple-ში მესამე პირს ემატება -s (+10 pts).';
+      } else {
+        el.textContent = '❌ სცადე კიდევ — „She“ მოითხოვს „drinks“.';
       }
-      const btn = document.getElementById('saveWordBtn');
-      btn.textContent = '✓ შენახულია';
-      setTimeout(() => { btn.textContent = '+ სიტყვის შენახვა'; }, 1200);
+      renderHeader();
     }
 
-    function renderSavedWords() {
-      const list = document.getElementById('savedWordsList');
-      if (!savedWords.length) {
-        list.innerHTML = '<p class="text-slate-400 text-sm">ჯერ არცერთი სიტყვა არ გაქვს შენახული.</p>';
-        return;
+    function checkPhotoAnswer() {
+      const val = (document.getElementById('photoAnswer').value || '').trim().toLowerCase();
+      const el = document.getElementById('photoFeedback');
+      if (val === 'cafe' || val === 'coffee shop') {
+        state.score += 12;
+        el.textContent = '🎉 ბრავო! სწორი პასუხია (+12 pts).';
+      } else {
+        el.textContent = '💡 მინიშნება: იწყება c-ზე (cafe).';
       }
-      list.innerHTML = '';
-      savedWords.forEach((item, idx) => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3';
-        row.innerHTML = `<div><span class="font-bold text-white">${item.word}</span><span class="text-slate-500 mx-2">—</span><span class="text-emerald-300 font-medium">${item.translation}</span></div><button type="button" onclick="deleteSavedWord(${idx})" class="text-xs text-rose-400 hover:text-rose-300 cursor-pointer">წაშლა</button>`;
-        list.appendChild(row);
-      });
+      renderHeader();
     }
 
-    function deleteSavedWord(idx) {
-      savedWords.splice(idx, 1);
-      localStorage.setItem('mariaSavedWords', JSON.stringify(savedWords));
-      updateSavedCount();
-      renderSavedWords();
+    function setRole(role, twist) {
+      state.currentRole = role;
+      document.getElementById('roleTwistBox').textContent = `🎭 ${role} — ტვისტი: ${twist}`;
     }
 
-    function clearSavedWords() {
-      savedWords = [];
-      localStorage.setItem('mariaSavedWords', JSON.stringify(savedWords));
-      updateSavedCount();
-      renderSavedWords();
+    function earnStamp() {
+      const label = `🏅 ${state.currentRole}`;
+      if (!state.stamps.includes(label)) state.stamps.push(label);
+      state.score += 20;
+      renderHeader();
     }
 
-    function startVocabQuiz() {
-      const area = document.getElementById('vocabQuizArea');
-      if (savedWords.length < 2) {
-        area.innerHTML = '<p class="text-amber-300 text-sm">ქვიზისთვის მინიმუმ 2 შენახული სიტყვა გჭირდება.</p>';
-        return;
+    function playBluff(userSaysTrue) {
+      const doubleBet = document.getElementById('doubleBetToggle').checked;
+      const delta = doubleBet ? 30 : 15;
+      const el = document.getElementById('arcadeFeedback');
+      if (userSaysTrue) {
+        state.score += delta;
+        el.textContent = `🔥 სიმართლეა! AI მენტორი: „კარგია, არ მოტყუვდი!“ (+${delta} pts)`;
+      } else {
+        state.score = Math.max(0, state.score - delta);
+        el.textContent = `😂 ბლეფი? არა! AI მენტორი: „ლექსიკონს გადახედე!“ (-${delta} pts)`;
       }
-      const target = savedWords[Math.floor(Math.random() * savedWords.length)];
-      const others = savedWords.filter(w => w.word !== target.word).sort(() => 0.5 - Math.random()).slice(0, 3);
-      const options = [target, ...others].sort(() => 0.5 - Math.random());
+      renderHeader();
+    }
 
-      area.innerHTML = `
-        <div class="text-xs text-slate-400">როგორ ითარგმნება ეს სიტყვა?</div>
-        <div class="text-3xl font-bold text-white">${target.word}</div>
-        <div id="vQuizOpts" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2"></div>
-        <div id="vQuizFb" class="text-sm font-semibold min-h-[24px]"></div>
-      `;
-      const optsDiv = document.getElementById('vQuizOpts');
-      const fb = document.getElementById('vQuizFb');
-      let done = false;
-      options.forEach(opt => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = opt.translation;
-        b.className = 'w-full px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm transition cursor-pointer';
-        b.onclick = () => {
-          if (done) return;
-          done = true;
-          if (opt.word === target.word) {
-            score += 5;
-            document.getElementById('totalScore').textContent = score;
-            b.className = 'w-full px-4 py-3 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-sm';
-            fb.innerHTML = '<span class="text-emerald-400">✅ სწორია! +5 ქულა</span>';
+    function renderTrivia() {
+      const topic = document.getElementById('triviaTopic').value;
+      const item = triviaBank[topic] || triviaBank.learned;
+      document.getElementById('triviaQuestion').textContent = item.q;
+      const wrap = document.getElementById('triviaOptions');
+      wrap.innerHTML = '';
+      item.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'action-btn text-left';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          const fb = document.getElementById('triviaFeedback');
+          if (opt === item.answer) {
+            state.score += 10;
+            fb.textContent = `✅ სწორია! „${opt}“ (+10 pts)`;
           } else {
-            b.className = 'w-full px-4 py-3 rounded-2xl bg-rose-500 text-white font-bold text-sm';
-            fb.innerHTML = `<span class="text-rose-400">❌ სწორი პასუხია: ${target.translation}</span>`;
+            fb.textContent = `❌ არასწორია. სწორი პასუხია: „${item.answer}“.`;
           }
-          setTimeout(startVocabQuiz, 1200);
+          renderHeader();
         };
-        optsDiv.appendChild(b);
+        wrap.appendChild(btn);
       });
     }
 
-    const cafeSteps = [
-      { waiter: "Hello! Welcome to our cafe. What would you like?", options: [{ text: "Can I have the menu, please?", ok: true, reply: "Of course! Here is the menu." }, { text: "Can I have the bill, please?", ok: false, reply: "Wait, you haven't ordered yet!" }] },
-      { waiter: "Are you ready to order?", options: [{ text: "Yes, I want to order fish and vegetables.", ok: true, reply: "Great choice!" }, { text: "I live in a flat.", ok: false, reply: "What would you like to eat?" }] },
-      { waiter: "Here is your food and tea. Enjoy!", options: [{ text: "Thank you! Can we have the bill, please?", ok: true, reply: "Certainly! Have a wonderful day!" }, { text: "Where does she work?", ok: false, reply: "Try asking for the bill." }] }
-    ];
-    let cafeIdx = 0;
-
-    function renderCafeStep() {
-      const chat = document.getElementById('cafeChat');
-      const opts = document.getElementById('cafeOptions');
-      opts.innerHTML = '';
-      if (cafeIdx >= cafeSteps.length) {
-        opts.innerHTML = '<div class="text-center text-emerald-400 font-bold text-sm py-2">🎉 დიალოგი დასრულდა!</div>';
-        return;
-      }
-      const step = cafeSteps[cafeIdx];
-      const wMsg = document.createElement('div');
-      wMsg.className = 'bg-slate-800 border border-slate-700 text-slate-100 text-sm px-4 py-2.5 rounded-2xl max-w-[85%]';
-      wMsg.innerHTML = `<span class="text-[11px] text-amber-300 block mb-0.5">მიმტანი</span>${step.waiter}`;
-      chat.appendChild(wMsg);
-
-      step.options.forEach(o => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = o.text;
-        b.className = 'w-full text-left px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-sm font-medium transition cursor-pointer';
-        b.onclick = () => {
-          const uMsg = document.createElement('div');
-          uMsg.className = `ml-auto text-sm px-4 py-2.5 rounded-2xl max-w-[85%] ${o.ok ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-200' : 'bg-rose-500/20 border border-rose-500/40 text-rose-200'}`;
-          uMsg.innerHTML = `<span class="text-[11px] block mb-0.5 opacity-80">შენ</span>${o.text}`;
-          chat.appendChild(uMsg);
-          if (o.ok) {
-            cafeIdx++;
-            setTimeout(renderCafeStep, 500);
-          }
-        };
-        opts.appendChild(b);
-      });
+    function renderWords() {
+      const wrap = document.getElementById('savedWordsList');
+      wrap.innerHTML = state.words
+        .map(w => `<span class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">${w.en} — ${w.ka}</span>`)
+        .join('');
     }
 
-    function resetCafeDialog() {
-      cafeIdx = 0;
-      document.getElementById('cafeChat').innerHTML = '';
-      renderCafeStep();
+    function renderHeader() {
+      document.getElementById('scoreDisplay').textContent = `${state.score} pts`;
+      document.getElementById('timerDisplay').textContent = `${state.minutes} / 20 წთ`;
+
+      const weekBar = document.getElementById('weekBar');
+      weekBar.innerHTML = weekDays
+        .map((d, i) => {
+          const done = state.daysDone[i];
+          return `<span class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${done ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600'}">${d} ${done ? '✓' : '☐'}</span>`;
+        })
+        .join('');
+
+      document.getElementById('stampsBar').innerHTML = state.stamps
+        .map(s => `<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900">${s}</span>`)
+        .join('');
     }
 
-    updateSavedCount();
-    loadDefaultStory();
-    resetCafeDialog();
-    renderAll();
+    renderHeader();
+    renderWords();
+    renderTrivia();
   </script>
 </body>
 </html>
