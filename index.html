@@ -99,13 +99,24 @@
       display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; padding: 1px 8px; border-radius: 999px;
       background: #0284c7; color: #fff; font-size: 0.78rem; font-weight: 700;
     }
+    .inline-dir {
+      opacity: 0.88; font-size: 0.7rem; background: rgba(255,255,255,0.2);
+      padding: 0 5px; border-radius: 999px;
+    }
     .inline-save-btn {
       border: none; background: #fff; color: #0f172a;
       border-radius: 999px; padding: 0 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
     }
-    .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-    .book-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; }
+    .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .book-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; cursor: pointer; display: grid; gap: 6px;
+    }
     .book-item:hover { border-color: var(--accent); }
+    .book-cover {
+      height: 86px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      font-size: 2.1rem; color: #fff; font-weight: 800;
+    }
     .chat-box { display: grid; gap: 8px; max-height: 300px; overflow-y: auto; margin: 10px 0; }
     .msg { padding: 10px 12px; border-radius: 12px; max-width: 85%; }
     .msg.user { background: rgba(2, 132, 199, 0.16); justify-self: end; }
@@ -140,7 +151,7 @@
   <nav id="tabs">
     <button class="active" data-tab="tracker">1–2. ტრეკერი & ტაიმერი</button>
     <button data-tab="reader">3. ტექსტი & თარგმანი</button>
-    <button data-tab="library">4. 30 წიგნი & მიკროფონი</button>
+    <button data-tab="library">4. მინი-წიგნები & მიკროფონი</button>
     <button data-tab="grammar">5. გრამატიკა</button>
     <button data-tab="dialogues">6. დიალოგები</button>
     <button data-tab="quiz">7. ვიქტორინა</button>
@@ -180,10 +191,14 @@
     </section>
 
     <section class="card tab-panel hidden" id="tab-reader">
-      <h2>3. A1 ტექსტი — თარგმანი ადგილზევე</h2>
+      <div class="row" style="justify-content:space-between;">
+        <h2 style="margin:0;">3. ტექსტი — ავტომატური თარგმანი ადგილზევე</h2>
+        <span class="pill" id="dict-count-pill">ლექსიკონი: 0</span>
+      </div>
+      <p class="muted">დააჭირე ნებისმიერ სიტყვას: ინგლისურს ქართულად თარგმნის, ქართულს — ინგლისურად.</p>
       <div id="a1-reader" style="font-size:1.15rem; padding:12px; background:var(--card-2); border-radius:12px;"></div>
-      <h3 style="margin-top:18px;">შენი ტექსტის ჩასმა</h3>
-      <textarea id="custom-text-input" rows="3" placeholder="ჩაწერე ან ჩასვი ინგლისური ტექსტი..."></textarea>
+      <h3 style="margin-top:18px;">შენი ტექსტის ჩასმა (EN ან KA)</h3>
+      <textarea id="custom-text-input" rows="3" placeholder="ჩაწერე ან ჩასვი ინგლისური ან ქართული ტექსტი..."></textarea>
       <div class="row" style="margin-top:8px;">
         <button class="btn" id="apply-custom-text">ტექსტის გააქტიურება</button>
         <button class="btn secondary" id="clear-glosses">თარგმანების დამალვა</button>
@@ -192,12 +207,18 @@
     </section>
 
     <section class="card tab-panel hidden" id="tab-library">
-      <h2>4. 30 წიგნი</h2>
+      <h2>4. A1 მინი-წიგნები (4 წიგნი, თავებით)</h2>
       <div id="book-reader" class="card" style="background:var(--card-2); margin-bottom:14px;">
-        <h3 id="book-title">აირჩიე წიგნი</h3>
+        <div class="row" style="justify-content:space-between;">
+          <h3 id="book-title" style="margin:0;">აირჩიე წიგნი</h3>
+          <span class="pill" id="chapter-pill">თავი 1/4</span>
+        </div>
+        <div class="muted" id="chapter-subtitle" style="margin:6px 0 10px;"></div>
         <div id="book-body" style="font-size:1.08rem;"></div>
         <div class="row" style="margin-top:12px;">
-          <button class="btn violet" id="book-mic-btn">მიკროფონი (მოყევი წიგნი)</button>
+          <button class="btn secondary" id="chapter-prev">← წინა თავი</button>
+          <button class="btn secondary" id="chapter-next">შემდეგი თავი →</button>
+          <button class="btn violet" id="book-mic-btn">მიკროფონი (მოყევი თავი)</button>
           <button class="btn ok" id="book-eval-btn">შეფასება და გასწორება</button>
           <button class="btn secondary" id="book-mic-clear">გასუფთავება</button>
         </div>
@@ -340,17 +361,55 @@
         catch (_) { return fallback; }
       };
 
-      const DICT = {
-        i: "მე", am: "ვარ", a: "ერთი / არტიკლი", an: "ერთი / არტიკლი", the: "ის",
-        student: "სტუდენტი", live: "ვცხოვრობ", in: "-ში", tbilisi: "თბილისი", drink: "ვსვამ",
-        coffee: "ყავა", every: "ყოველ", morning: "დილა", like: "მომწონს", reading: "კითხვა",
-        short: "მოკლე", stories: "მოთხრობები", she: "ის", has: "აქვს", small: "პატარა",
-        cat: "კატა", dog: "ძაღლი", likes: "მოსწონს", milk: "რძე", we: "ჩვენ", go: "ვდივართ",
-        to: "-კენ", work: "სამსახური", buy: "ვყიდულობ", bread: "პური", water: "წყალი",
-        book: "წიგნი", city: "ქალაქი", friend: "მეგობარი", home: "სახლი", new: "ახალი",
-        sun: "მზე", red: "წითელი", blue: "ლურჯი", apple: "ვაშლი", phone: "ტელეფონი"
+      // Expanded offline A1 + story dictionary (EN -> KA)
+      const DICT_EN_KA = {
+        i: "მე", me: "მე", my: "ჩემი", mine: "ჩემი", you: "შენ / თქვენ", your: "შენი",
+        he: "ის (მ)", his: "მისი", she: "ის (ქ)", her: "მისი", it: "ის", its: "მისი",
+        we: "ჩვენ", our: "ჩვენი", they: "ისინი", their: "მათი", this: "ეს", that: "ის",
+        am: "ვარ", is: "არის", are: "არიან", was: "იყო", were: "იყვნენ", be: "ყოფნა",
+        have: "მაქვს", has: "აქვს", had: "ჰქონდა", do: "ვაკეთებ", does: "აკეთებს", did: "გააკეთა",
+        a: "ერთი", an: "ერთი", the: "ის", and: "და", or: "ან", but: "მაგრამ",
+        in: "-ში", on: "-ზე", at: "-თან", to: "-კენ", from: "-დან", with: "-თან",
+        for: "-თვის", of: "-ის", near: "ახლოს", behind: "უკან", inside: "შიგნით", under: "ქვეშ",
+        open: "გაღება / ღია", close: "დახურვა", turn: "მობრუნება", start: "დაწყება",
+        stop: "გაჩერება", come: "მოსვლა", go: "წასვლა", walk: "სიარული", run: "სირბილი",
+        sit: "ჯდომა", sleep: "ძილი", eat: "ჭამა", drink: "სმა", read: "კითხვა", write: "წერა",
+        speak: "საუბარი", listen: "მოსმენა", see: "დანახვა", look: "ყურება", find: "პოვნა",
+        buy: "ყიდვა", save: "შენახვა", keep: "შენახვა", bring: "მოტანა", take: "აღება",
+        call: "დარეკვა", ask: "კითხვა", answer: "პასუხი", help: "დახმარება", love: "სიყვარული",
+        like: "მოწონება", want: "სურვილი", need: "საჭიროება", know: "ცოდნა", think: "ფიქრი",
+        morning: "დილა", afternoon: "შუადღე", evening: "საღამო", night: "ღამე", day: "დღე",
+        today: "დღეს", tomorrow: "ხვალ", yesterday: "გუშინ", week: "კვირა", sunday: "კვირა",
+        saturday: "შაბათი", time: "დრო", hour: "საათი", minute: "წუთი", now: "ახლა",
+        coffee: "ყავა", tea: "ჩაი", water: "წყალი", milk: "რძე", bread: "პური",
+        apple: "ვაშლი", apples: "ვაშლები", fruit: "ხილი", food: "საკვები", seat: "ადგილი",
+        cup: "ჭიქა", glass: "ჭიქა", bottle: "ბოთლი", box: "ყუთი", table: "მაგიდა",
+        chair: "სკამი", window: "ფანჯარა", door: "კარი", shop: "მაღაზია", store: "მაღაზია",
+        house: "სახლი", home: "სახლი", room: "ოთახი", street: "ქუჩა", town: "ქალაქი",
+        city: "ქალაქი", park: "პარკი", yard: "ეზო", river: "მდინარე", tree: "ხე",
+        trees: "ხეები", plant: "მცენარე", plants: "მცენარეები", garden: "ბაღი", sky: "ცა",
+        rain: "წვიმა", sun: "მზე", air: "ჰაერი", book: "წიგნი", books: "წიგნები",
+        notebook: "რვეული", note: "წერილი", key: "გასაღები", lock: "საკეტი", shelf: "თარო",
+        map: "რუკა", maps: "რუკები", page: "გვერდი", story: "ისტორია", word: "სიტყვა",
+        phone: "ტელეფონი", number: "ნომერი", voice: "ხმა", music: "მუსიკა",
+        friend: "მეგობარი", neighbor: "მეზობელი", neighbors: "მეზობლები", guest: "სტუმარი",
+        man: "კაცი", woman: "ქალი", student: "სტუდენტი", students: "სტუდენტები",
+        family: "ოჯახი", grandfather: "ბაბუა", job: "სამსახური", work: "სამსახური",
+        dog: "ძაღლი", cat: "კატა", collar: "საყელო", tail: "კუდი", ball: "ბურთი",
+        small: "პატარა", tall: "მაღალი", old: "ძველი", new: "ახალი", good: "კარგი",
+        great: "შესანიშნავი", nice: "სასიამოვნო", kind: "კეთილი", happy: "ბედნიერი",
+        tired: "დაღლილი", hungry: "მშიერი", worried: "შეშფოთებული", quiet: "წყნარი",
+        cool: "გრილი", fresh: "ახალი / სუფთა", hot: "ცხელი", warm: "თბილი", clear: "სუფთა / ნათელი",
+        blue: "ლურჯი", green: "მწვანე", red: "წითელი", brown: "ყავისფერი", wooden: "ხის",
+        very: "ძალიან", too: "ძალიან / ასევე", again: "ისევ", together: "ერთად", quickly: "სწრაფად",
+        hello: "გამარჯობა", thank: "მადლობა", please: "გთხოვთ", sorry: "ბოდიში", yes: "დიახ", no: "არა"
       };
 
+      const DICT_KA_EN = Object.fromEntries(
+        Object.entries(DICT_EN_KA).map(([en, ka]) => [ka.split("/")[0].trim().toLowerCase(), en])
+      );
+
+      let transCache = readJSON("mari_trans_cache", {});
       let savedVocab = readJSON("mari_vocab", []);
       let drillCount = Number(storage.getItem("mari_vocab_drills") || "0") || 0;
       let drillIdx = 0;
@@ -360,6 +419,61 @@
         { readWords: 0, timerDone: false, quizCorrect: 0, micUsed: false },
         readJSON("mari_activity_" + todayKey, {})
       );
+
+      function updateDictCounter() {
+        const el = document.getElementById("dict-count-pill");
+        if (el) el.textContent = `ლექსიკონი: ${Object.keys(DICT_EN_KA).length + Object.keys(transCache).length}`;
+      }
+
+      function isGeorgian(str) {
+        return /[\u10A0-\u10FF]/.test(str);
+      }
+
+      async function translateAuto(rawWord) {
+        const clean = String(rawWord || "")
+          .toLowerCase()
+          .replace(/[.,!?;:"'()«»…—–-]/g, "")
+          .trim();
+        if (!clean) return { text: "", dir: "" };
+
+        if (isGeorgian(clean)) {
+          const cacheKey = "ka_en:" + clean;
+          if (DICT_KA_EN[clean]) return { text: DICT_KA_EN[clean], dir: "KA→EN" };
+          if (transCache[cacheKey]) return { text: transCache[cacheKey], dir: "KA→EN" };
+          if (navigator.onLine) {
+            try {
+              const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=ka|en`);
+              const data = await res.json();
+              const out = data?.responseData?.translatedText;
+              if (out && out.toLowerCase() !== clean) {
+                transCache[cacheKey] = out;
+                storage.setItem("mari_trans_cache", JSON.stringify(transCache));
+                updateDictCounter();
+                return { text: out, dir: "KA→EN" };
+              }
+            } catch (_) {}
+          }
+          return { text: "ოფლაინში ვერ მოიძებნა", dir: "KA→EN" };
+        } else {
+          const cacheKey = "en_ka:" + clean;
+          if (DICT_EN_KA[clean]) return { text: DICT_EN_KA[clean], dir: "EN→KA" };
+          if (transCache[cacheKey]) return { text: transCache[cacheKey], dir: "EN→KA" };
+          if (navigator.onLine) {
+            try {
+              const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|ka`);
+              const data = await res.json();
+              const out = data?.responseData?.translatedText;
+              if (out && out.toLowerCase() !== clean) {
+                transCache[cacheKey] = out;
+                storage.setItem("mari_trans_cache", JSON.stringify(transCache));
+                updateDictCounter();
+                return { text: out, dir: "EN→KA" };
+              }
+            } catch (_) {}
+          }
+          return { text: "ოფლაინში ვერ მოიძებნა", dir: "EN→KA" };
+        }
+      }
 
       function computeDailyScore() {
         const week = readJSON("mari_week", []);
@@ -414,7 +528,7 @@
       }
 
       function addVocabCard(en, ka) {
-        const cleanEn = String(en || "").toLowerCase().replace(/[^a-z'-]/g, "").trim();
+        const cleanEn = String(en || "").toLowerCase().replace(/[^a-zა-ჰ'-]/g, "").trim();
         if (!cleanEn) return;
         if (!savedVocab.some(x => x.en === cleanEn)) {
           savedVocab.unshift({ en: cleanEn, ka: ka || "თარგმანი", known: 0 });
@@ -431,28 +545,28 @@
           const span = document.createElement("span");
           span.className = "word";
           span.textContent = tok;
-          span.addEventListener("click", () => {
+          span.addEventListener("click", async () => {
             const next = span.nextElementSibling;
             if (next && next.classList.contains("inline-gloss")) { next.remove(); span.classList.remove("active"); return; }
-            const clean = tok.toLowerCase().replace(/[^a-z']/g, "");
-            const glossText = DICT[clean] || "უცნობი სიტყვა";
             const gloss = document.createElement("span");
             gloss.className = "inline-gloss";
-            gloss.textContent = glossText;
+            gloss.textContent = "...";
+            span.classList.add("active");
+            span.after(gloss);
+
+            const res = await translateAuto(tok);
+            gloss.innerHTML = `<span>${res.text || "—"}</span>${res.dir ? `<span class="inline-dir">${res.dir}</span>` : ""}`;
             const saveBtn = document.createElement("button");
             saveBtn.className = "inline-save-btn";
             saveBtn.textContent = "+ ბარათში";
-            saveBtn.onclick = (ev) => { ev.stopPropagation(); addVocabCard(tok, glossText); saveBtn.textContent = "✓"; };
+            saveBtn.onclick = (ev) => { ev.stopPropagation(); addVocabCard(tok, res.text); saveBtn.textContent = "✓"; };
             gloss.appendChild(saveBtn);
-            span.classList.add("active");
-            span.after(gloss);
             markActivity("readWords");
           });
           container.appendChild(span);
         });
       }
 
-      // Tabs
       document.querySelectorAll("nav button").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
@@ -462,7 +576,6 @@
         });
       });
 
-      // Tracker
       const DAYS = ["ორშ", "სამ", "ოთხ", "ხუთ", "პარ", "შაბ", "კვი"];
       const visits = (Number(storage.getItem("mari_visits") || "0") || 0) + 1;
       storage.setItem("mari_visits", String(visits));
@@ -485,7 +598,6 @@
       document.getElementById("reset-week-btn").onclick = () => { weekDone = Array(7).fill(false); storage.setItem("mari_week", JSON.stringify(weekDone)); renderTracker(); updateDailyScore(); };
       renderTracker();
 
-      // Timer
       let secondsLeft = 1200, timerId = null;
       const updTimer = () => {
         const t = `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:${String(secondsLeft % 60).padStart(2, "0")}`;
@@ -503,50 +615,70 @@
       document.getElementById("timer-bonus").onclick = () => { secondsLeft += 600; updTimer(); };
       updTimer();
 
-      // Reader & Books
       renderClickableText(document.getElementById("a1-reader"), "I am a student. I live in Tbilisi. Every morning I drink coffee and water. She has a small cat.");
       document.getElementById("apply-custom-text").onclick = () => renderClickableText(document.getElementById("custom-reader"), document.getElementById("custom-text-input").value.trim() || "Hello world.");
       document.getElementById("clear-glosses").onclick = () => document.querySelectorAll(".inline-gloss").forEach(e => e.remove());
 
       const BOOKS = [
-        { title: "1. The Red Apple", text: "I have a red apple in my bag. It is fresh and sweet. Every morning I eat one apple before work." },
-        { title: "2. Morning in Tbilisi", text: "The sun is bright in Tbilisi. People walk in the park and drink hot coffee. I love quiet mornings." },
-        { title: "3. My Small Cat", text: "She has a small white cat. The cat sleeps on the chair and likes warm milk." },
-        { title: "4. Two Friends", text: "Nino and Luka are friends. They meet near the book shop and talk about their day." },
-        { title: "5. At the Bakery", text: "I buy fresh bread and cheese. The baker smiles and says have a nice day." },
-        { title: "6. Rainy Afternoon", text: "Rain falls on the blue umbrella. We stay home, read books, and listen to music." },
-        { title: "7. A New Phone", text: "He has a new phone. He calls his mother every evening and sends short messages." },
-        { title: "8. The Blue Cup", text: "My favorite cup is blue. I drink water from it at my desk." },
-        { title: "9. Bus Number Ten", text: "The bus arrives at eight. Many students go to school and university." },
-        { title: "10. Green Garden", text: "Our garden has green trees and red flowers. Birds sing in the morning." },
-        { title: "11. First Day at Work", text: "I arrive early at the office. My team is kind and helps me learn." },
-        { title: "12. Dinner at Home", text: "We cook soup, salad, and rice. Everyone sits at the table together." },
-        { title: "13. Lost Key", text: "Where is my key? It is not on the table. It is inside my coat pocket." },
-        { title: "14. Sunday Market", text: "We visit the market on Sunday. We buy apples, lemons, and honey." },
-        { title: "15. A Short Trip", text: "They travel by train to the mountains. The view from the window is amazing." },
-        { title: "16. Library Card", text: "I get a new library card. Now I can borrow three books every week." },
-        { title: "17. Cold Tea", text: "The tea is cold now. Please make a fresh cup with lemon." },
-        { title: "18. Little Dog Max", text: "Max is a happy dog. He runs in the yard and plays with a ball." },
-        { title: "19. Late Train", text: "The train is ten minutes late. I read two pages while I wait." },
-        { title: "20. Clean Desk", text: "A clean desk helps me focus. I put my pen, notebook, and water bottle in order." },
-        { title: "21. Birthday Cake", text: "Today is Ana's birthday. We bring a chocolate cake and light candles." },
-        { title: "22. Winter Coat", text: "Winter is cold here. I wear a warm coat, hat, and gloves." },
-        { title: "23. Coffee Shop", text: "I sit near the window in the cafe. A barista brings a latte and a glass of water." },
-        { title: "24. Open Window", text: "Fresh air comes through the open window. The room feels light and calm." },
-        { title: "25. Good News", text: "I read a short email with good news. My exam result is very high." },
-        { title: "26. Evening Walk", text: "After dinner we take a slow walk. The street lamps shine on the road." },
-        { title: "27. Music Lesson", text: "She practices piano for twenty minutes. Every day she plays a little better." },
-        { title: "28. Small Notebook", text: "I write five new English words in my notebook. I review them tonight." },
-        { title: "29. Sunny Beach", text: "The water is clear and blue. We sit on the sand and rest." },
-        { title: "30. Ready for Tomorrow", text: "I pack my bag and set my alarm. Tomorrow is another good day to learn." }
+        {
+          title: "1. The Small Coffee Shop", emoji: "☕", grad: "linear-gradient(135deg, #0284c7, #38bdf8)",
+          chapters: [
+            { sub: "Chapter 1 — First Morning", text: "Maya opens a small coffee shop near the old street. The morning air is cool and fresh. She puts two green plants on the table and turns on soft music." },
+            { sub: "Chapter 2 — A Strange Note", text: "At nine o'clock, a man leaves a blue cup and a short note. The note says: 'Thank you for saving my seat.' Maya smiles and keeps the cup behind the counter." },
+            { sub: "Chapter 3 — Rainy Afternoon", text: "Rain starts to fall on the glass window. Three students come inside for hot tea and bread. They talk about their books until the sky turns clear." },
+            { sub: "Chapter 4 — Closing Time", text: "The man returns at six to take his cup. He brings a box of apples for Maya. Now he is her favorite regular guest." }
+          ]
+        },
+        {
+          title: "2. The Secret of the Old Library", emoji: "📚", grad: "linear-gradient(135deg, #7c3aed, #a855f7)",
+          chapters: [
+            { sub: "Chapter 1 — Behind the Shelf", text: "Leo helps his grandfather clean the old city library. Behind a tall wooden shelf, he sees a small brass key. It looks older than the building." },
+            { sub: "Chapter 2 — The Locked Door", text: "At the end of the hall, there is a narrow door. Leo tries the key, and the lock opens with a quiet click. Inside is a room full of notebooks." },
+            { sub: "Chapter 3 — Maps of the Town", text: "The notebooks show old streets and hidden gardens. One page marks a tree near the river. Leo writes the directions in his phone." },
+            { sub: "Chapter 4 — A Shared Story", text: "Leo shows the notebooks to the librarian. Together they plan a small exhibition so everyone can read the town's history." }
+          ]
+        },
+        {
+          title: "3. The Lost Dog", emoji: "🐶", grad: "linear-gradient(135deg, #ea580c, #fb923c)",
+          chapters: [
+            { sub: "Chapter 1 — In the Park", text: "After school, Nina walks through the park. Under a bench, she finds a small brown dog with a red collar. He is tired and hungry." },
+            { sub: "Chapter 2 — Water and Bread", text: "Nina buys a bottle of water and a piece of bread. The dog drinks quickly and wags his tail. He follows her to the bus stop." },
+            { sub: "Chapter 3 — Finding the Name", text: "On the collar, Nina reads the name 'Max' and a phone number. She calls the number, and a worried voice answers." },
+            { sub: "Chapter 4 — Happy Reunion", text: "Ten minutes later, an older man arrives with a ball. Max jumps with joy, and Nina gets a big thank-you." }
+          ]
+        },
+        {
+          title: "4. The New Neighbor", emoji: "🏡", grad: "linear-gradient(135deg, #16a34a, #4ade80)",
+          chapters: [
+            { sub: "Chapter 1 — Boxes on the Stairs", text: "A truck stops in front of our house on Saturday. A new neighbor carries boxes of books and lamps up the stairs." },
+            { sub: "Chapter 2 — Hello with Tea", text: "I knock on his door with a pot of hot tea. His name is David, and he just moved here for a new job." },
+            { sub: "Chapter 3 — Evening Walk", text: "We walk to the corner shop to buy milk and fruit. David asks how to say simple phrases in Georgian." },
+            { sub: "Chapter 4 — Sunday Table", text: "On Sunday, our neighbors meet in the yard. Everyone brings one dish, and the street feels like a real family." }
+          ]
+        }
       ];
-      const booksGrid = document.getElementById("books-grid");
-      let currentBookText = BOOKS[0].text, bookSpokenText = "";
-      function openBook(b) { currentBookText = b.text; document.getElementById("book-title").textContent = b.title; renderClickableText(document.getElementById("book-body"), b.text); }
-      BOOKS.forEach(b => { const el = document.createElement("div"); el.className = "book-item"; el.textContent = b.title; el.onclick = () => openBook(b); booksGrid.appendChild(el); });
-      openBook(BOOKS[0]);
 
-      // Speech
+      const booksGrid = document.getElementById("books-grid");
+      let activeBookIdx = 0, activeChapterIdx = 0, currentBookText = "", bookSpokenText = "";
+      function renderBookView() {
+        const book = BOOKS[activeBookIdx], ch = book.chapters[activeChapterIdx];
+        currentBookText = ch.text;
+        document.getElementById("book-title").textContent = book.title;
+        document.getElementById("chapter-pill").textContent = `თავი ${activeChapterIdx + 1}/${book.chapters.length}`;
+        document.getElementById("chapter-subtitle").textContent = ch.sub;
+        renderClickableText(document.getElementById("book-body"), ch.text);
+      }
+      BOOKS.forEach((b, idx) => {
+        const el = document.createElement("div");
+        el.className = "book-item";
+        el.innerHTML = `<div class="book-cover" style="background:${b.grad}">${b.emoji}</div><strong>${b.title}</strong><div class="muted">${b.chapters.length} თავი • A1</div>`;
+        el.onclick = () => { activeBookIdx = idx; activeChapterIdx = 0; renderBookView(); };
+        booksGrid.appendChild(el);
+      });
+      document.getElementById("chapter-prev").onclick = () => { const n = BOOKS[activeBookIdx].chapters.length; activeChapterIdx = (activeChapterIdx - 1 + n) % n; renderBookView(); };
+      document.getElementById("chapter-next").onclick = () => { const n = BOOKS[activeBookIdx].chapters.length; activeChapterIdx = (activeChapterIdx + 1) % n; renderBookView(); };
+      renderBookView();
+
       function createRec(lang, onText, onEnd) {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) { alert("ამ ბრაუზერში მიკროფონის ამოცნობა არ აქტიურდება."); return null; }
@@ -566,9 +698,7 @@
       function evalText(target, spoken) {
         const w = (s) => s.toLowerCase().replace(/[^a-zა-ჰ0-9\s]/g, "").split(/\s+/).filter(Boolean);
         const sw = w(spoken); if (!sw.length) return { score: 0, msg: "ჯერ მომიყევი ან ჩაწერე ტექსტი." };
-        const tw = w(target);
-        const set = new Set(sw);
-        const match = tw.filter(x => set.has(x)).length;
+        const tw = w(target), set = new Set(sw), match = tw.filter(x => set.has(x)).length;
         const score = tw.length ? Math.max(40, Math.min(100, Math.round((match / tw.length) * 100))) : 80;
         return { score, msg: score >= 75 ? "კარგი მონაყოლია!" : "სცადე კიდევ ერთხელ და მეტი საკვანძო სიტყვა გამოიყენე." };
       }
@@ -579,24 +709,15 @@
         bookRec = createRec("en-US", (t) => { bookSpokenText = t; markActivity("micUsed"); document.getElementById("book-spoken-out").textContent = "მონაყოლი: " + t; }, () => { bookRec = null; bookMicBtn.classList.remove("mic-live"); });
         if (bookRec) { bookMicBtn.classList.add("mic-live"); bookRec.start(); }
       };
-      document.getElementById("book-eval-btn").onclick = () => {
-        const r = evalText(currentBookText, bookSpokenText);
-        const b = document.getElementById("book-eval-out"); b.classList.remove("hidden"); b.textContent = `შეფასება: ${r.score}% — ${r.msg}`;
-      };
+      document.getElementById("book-eval-btn").onclick = () => { const r = evalText(currentBookText, bookSpokenText); const b = document.getElementById("book-eval-out"); b.classList.remove("hidden"); b.textContent = `შეფასება: ${r.score}% — ${r.msg}`; };
       document.getElementById("book-mic-clear").onclick = () => { bookSpokenText = ""; document.getElementById("book-spoken-out").textContent = ""; document.getElementById("book-eval-out").classList.add("hidden"); };
 
-      // Grammar, Dialogues, Quiz, Flashcards, Media, Vocab
       [["a / an / the", "არტიკლები"], ["do / does", "კითხვითი დამხმარე"], ["am / is / are", "ყოფნის ზმნა"]].forEach(([t, d]) => {
         const el = document.createElement("div"); el.className = "card"; el.style.padding = "12px"; el.innerHTML = `<strong>${t}</strong><div class="muted">${d}</div>`;
         document.getElementById("daily-grammar").appendChild(el);
       });
       const addChat = (id, txt, who) => { const box = document.getElementById(id); const m = document.createElement("div"); m.className = `msg ${who}`; m.textContent = txt; box.appendChild(m); box.scrollTop = box.scrollHeight; };
-      document.getElementById("grammar-ask").onclick = () => {
-        const q = document.getElementById("grammar-q").value.trim(); if (!q) return;
-        addChat("grammar-chat", q, "user");
-        addChat("grammar-chat", "Does გამოიყენება he/she/it-თან, Do — დანარჩენებთან.", "bot");
-        document.getElementById("grammar-q").value = "";
-      };
+      document.getElementById("grammar-ask").onclick = () => { const q = document.getElementById("grammar-q").value.trim(); if (!q) return; addChat("grammar-chat", q, "user"); addChat("grammar-chat", "Does გამოიყენება he/she/it-თან, Do — დანარჩენებთან.", "bot"); document.getElementById("grammar-q").value = ""; };
 
       const topicSel = document.getElementById("dialogue-topic"), customTopicInp = document.getElementById("custom-topic-input");
       const startDlg = () => { document.getElementById("dialogue-chat").innerHTML = ""; addChat("dialogue-chat", `Roleplay (${topicSel.value === "custom" ? (customTopicInp.value || "Custom") : topicSel.value}): Hello! How can I help?`, "bot"); };
@@ -698,7 +819,7 @@
         renderHist();
       };
 
-      renderSavedVocab(); renderHist(); updateDailyScore();
+      updateDictCounter(); renderSavedVocab(); renderHist(); updateDailyScore();
     })();
   </script>
 </body>
